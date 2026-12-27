@@ -24,7 +24,8 @@ import {
 } from './dto/profile-request.dto.js';
 import { ProfileApiService } from './profile-api.service.js';
 
-// V1 development only. No production exposure or deployment configuration change.
+// Public username-based V1 routes remain development-only. Authenticated owner
+// routes use their existing session, onboarding and mutation CSRF guards.
 @Injectable()
 export class ProfileDevelopmentGuard implements CanActivate {
   constructor(private readonly config: ConfigService) {}
@@ -36,7 +37,6 @@ export class ProfileDevelopmentGuard implements CanActivate {
 }
 
 @Controller('profiles')
-@UseGuards(ProfileDevelopmentGuard)
 export class ProfilesController {
   constructor(private readonly profiles: ProfileApiService) {}
 
@@ -71,12 +71,14 @@ export class ProfilesController {
   // No optional-session guard: an invalid cookie must not block anonymous reads.
   @Get(':username')
   @Header('Cache-Control', 'no-store')
+  @UseGuards(ProfileDevelopmentGuard)
   summary(@Param('username') username: string) {
     return this.profiles.summary(username);
   }
 
   @Get(':username/activity')
   @Header('Cache-Control', 'no-store')
+  @UseGuards(ProfileDevelopmentGuard)
   activity(
     @Param('username') username: string,
     @Query() query: ProfileActivityQueryDto,
@@ -86,6 +88,7 @@ export class ProfilesController {
 
   @Get(':username/submissions')
   @Header('Cache-Control', 'no-store')
+  @UseGuards(ProfileDevelopmentGuard)
   submissions(
     @Param('username') username: string,
     @Query() query: ProfileSubmissionQueryDto,

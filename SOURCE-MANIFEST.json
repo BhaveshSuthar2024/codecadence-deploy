@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "ba4b1e0ec8287fd87196eec36a1b263eb6ee47b053473d593546de82d0c65539",
+  "sha256": "783fe557c45c32fc1ba2fcc167558fc03663300fb5e249e241758e6910d930f9",
   "files": [
     {
       "path": ".dockerignore",
@@ -752,7 +752,7 @@
     },
     {
       "path": "apps/api/src/profiles/profiles.controller.ts",
-      "sha256": "da33309cdc2d5a8176649904570e4ca338fb50afd4ac1a1d3a08486a75431b6c"
+      "sha256": "837d2dec68b39a3337eba4d585a88f80f71d742c8f98f70bc575aae9b1d3ef3d"
     },
     {
       "path": "apps/api/src/profiles/profiles.module.ts",
@@ -1716,7 +1716,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "dcf7d6bf27f9ff82e09b80445c88eb5ff0df5a666981de066a109c483fc7ad6c"
+      "sha256": "9610216fa0032678872c0b8ec18041cb76fb9456692bda213ae5a6ae95597a07"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",

@@ -94,6 +94,7 @@ export async function exportSource(root, destination) {
     ".dockerignore",
     "apps/web/next.config.ts",
     "apps/api/src/mail/mail.service.ts",
+    "apps/api/src/profiles/profiles.controller.ts",
     "apps/api/src/config/database-transport.ts",
     "apps/api/src/config/database.config.ts",
     "apps/api/src/config/env.validation.ts",
