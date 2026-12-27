@@ -1,0 +1,14 @@
+{
+  "name": "codecadence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeCadence monorepo",
+  "pnpm": {
+    "overrides": {
+      "next@15.5.31>postcss": "8.5.33",
+      "cross-spawn@>=7.0.0 <7.1.2": "7.1.2",
+      "bullmq@5.81.5>semver": "7.8.6",
+      "monaco-editor>dompurify": "3.5.0"
+    }
+  }
+}

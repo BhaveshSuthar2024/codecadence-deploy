@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+ARG NODE_IMAGE=node:24-bookworm-slim
+FROM ${NODE_IMAGE} AS build
+WORKDIR /repo
+RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+RUN pnpm install --frozen-lockfile --filter codecadence-web...
+COPY apps/web apps/web
+ARG PUBLIC_ORIGIN
+ARG GOOGLE_CLIENT_ID
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_API_URL=${PUBLIC_ORIGIN}/api/v1
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+RUN test -n "$PUBLIC_ORIGIN" && test -n "$GOOGLE_CLIENT_ID" && mkdir -p apps/web/public
+RUN pnpm --dir apps/web build
+
+FROM ${NODE_IMAGE} AS web
+WORKDIR /opt/codecadence
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=build --chown=1000:1000 /repo/apps/web/.next/standalone ./
+COPY --from=build --chown=1000:1000 /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=1000:1000 /repo/apps/web/public ./apps/web/public
+COPY --chown=1000:1000 scripts/production/web-entrypoint.mjs ./apps/web/ops/web-entrypoint.mjs
+USER 1000:1000
+EXPOSE 3000
+CMD ["node", "apps/web/ops/web-entrypoint.mjs"]

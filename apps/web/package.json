@@ -1,0 +1,41 @@
+{
+  "name": "codecadence-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@hookform/resolvers": "^3.9.1",
+    "@monaco-editor/react": "^4.7.0",
+    "@react-oauth/google": "^0.13.5",
+    "@tanstack/react-query": "^5.105.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.460.0",
+    "monaco-editor": "0.58.0",
+    "next": "15.5.31",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.0",
+    "react-resizable-panels": "4.15.3",
+    "sonner": "^1.7.0",
+    "tailwind-merge": "^2.5.5",
+    "zod": "^3.24.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.6.2",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "15.5.31",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}

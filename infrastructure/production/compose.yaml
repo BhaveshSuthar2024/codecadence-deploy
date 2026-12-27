@@ -1,0 +1,271 @@
+name: ${COMPOSE_PROJECT_NAME:-codecadence-prod}
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "5m", max-file: "3" }
+x-process: &process
+  init: true
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  stop_grace_period: 90s
+  tmpfs: [/tmp:rw, noexec, nosuid, size=64m]
+  logging: *logging
+x-build: &api-build
+  context: ../..
+  dockerfile: infrastructure/production/Dockerfile.api
+  args: { NODE_IMAGE: "${NODE_IMAGE:?}" }
+x-environment: &environment
+  NODE_ENV: production
+  PORT: "3001"
+  RUNTIME_PROFILE: DISABLED
+  RUN_CODE_ADMISSION_ENABLED: "false"
+  RUN_CODE_WORKER_ENABLED: "false"
+  RUN_CODE_RECOVERY_ENABLED: "false"
+  SUBMISSION_ADMISSION_ENABLED: "false"
+  SUBMISSION_DISPATCH_ENABLED: "false"
+  SUBMISSION_WORKER_ENABLED: "false"
+  SUBMISSION_RECONCILIATION_ENABLED: "false"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: codecadence
+  DB_USERNAME: cc_app
+  DB_PASSWORD_FILE: /run/secrets/app_pg_password
+  EXECUTION_REDIS_HOST: redis
+  EXECUTION_REDIS_PORT: "6379"
+  EXECUTION_REDIS_USERNAME: cc_runtime
+  EXECUTION_REDIS_PASSWORD_FILE: /run/secrets/redis_password
+  EXECUTION_RATE_LIMIT_DAILY_QUOTA: "10"
+  EXECUTION_RATE_LIMIT_HOURLY_QUOTA: "100"
+  EXECUTION_RATE_LIMIT_COOLDOWN_SECONDS: "5"
+  EXECUTION_RATE_LIMIT_CONCURRENT_EXECUTIONS: "3"
+  EXECUTION_QUEUE_CONCURRENCY: "1"
+  SUBMISSION_WORKER_CONCURRENCY: "1"
+  JUDGE0_URL: http://provider-relay:2358
+  JUDGE0_AUTH_TOKEN_FILE: /run/secrets/judge0_token
+  FRONTEND_URL: ${PUBLIC_ORIGIN:?}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?}
+  MAIL_HOST: ${MAIL_HOST:?}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USER: ${MAIL_USER:?}
+  MAIL_PASSWORD_FILE: /run/secrets/mail_password
+  MAIL_FROM: ${MAIL_FROM:?}
+  TERMS_VERSION: "2026-12-v1"
+  PRIVACY_VERSION: "2026-12-v1"
+x-app-secrets: &app-secrets
+  - app_pg_password
+  - redis_password
+  - judge0_token
+  - mail_password
+
+services:
+  postgres:
+    <<: *process
+    image: ${POSTGRES_IMAGE:?}
+    user: "999:999"
+    mem_limit: 1g
+    shm_size: 256m
+    cpus: 0.75
+    environment:
+      POSTGRES_USER: cc_owner
+      POSTGRES_DB: codecadence
+      POSTGRES_PASSWORD_FILE: /run/secrets/owner_pg_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+      [
+        postgres,
+        -c,
+        max_connections=60,
+        -c,
+        shared_buffers=256MB,
+        -c,
+        log_statement=none,
+      ]
+    secrets: [owner_pg_password]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    tmpfs:
+      [
+        /tmp:rw,
+        nosuid,
+        size=64m,
+        /var/run/postgresql:rw,
+        nosuid,
+        uid=999,
+        gid=999,
+        size=8m,
+      ]
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, cc_owner, -d, codecadence]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  redis:
+    <<: *process
+    image: ${REDIS_IMAGE:?}
+    user: "999:999"
+    mem_limit: 256m
+    cpus: 0.25
+    command: [/bin/sh, /opt/redis-entrypoint.sh]
+    secrets: [redis_password, redis_operator_password]
+    volumes:
+      - redis_data:/data
+      - ./redis-entrypoint.sh:/opt/redis-entrypoint.sh:ro
+    networks: [data]
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli --user cc_runtime ping | grep -qx PONG',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  api:
+    <<: *process
+    image: codecadence-api:${RELEASE_ID:?}
+    build: { <<: *api-build, target: api }
+    user: "1000:1000"
+    mem_limit: 768m
+    cpus: 0.75
+    environment: *environment
+    secrets: *app-secrets
+    networks: [edge, data, provider]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3001/api/v1/health/runtime').then(async r=>{const b=await r.json();if(!r.ok||b.state!=='DISABLED'||b.admission.run||b.admission.submit)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  web:
+    <<: *process
+    image: codecadence-web:${RELEASE_ID:?}
+    build:
+      context: ../..
+      dockerfile: infrastructure/production/Dockerfile.web
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:?}
+        PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+        GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?}
+    user: "1000:1000"
+    mem_limit: 512m
+    cpus: 0.5
+    networks: [edge]
+    tmpfs:
+      [
+        /tmp:rw,
+        noexec,
+        nosuid,
+        size=64m,
+        /opt/codecadence/apps/web/.next/cache:rw,
+        nosuid,
+        uid=1000,
+        gid=1000,
+        size=64m,
+      ]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+  proxy:
+    <<: *process
+    image: ${PROXY_IMAGE:?}
+    user: "101:101"
+    entrypoint: [nginx, -g, "daemon off;"]
+    mem_limit: 128m
+    cpus: 0.25
+    ports: ["80:8080", "443:8443"]
+    volumes:
+      - ${DEPLOY_RUNTIME_DIR:?}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${DEPLOY_SECRET_DIR:?}/tls:/run/tls:ro
+      - acme_challenges:/var/www/acme:ro
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+  # Images/entry points exist, but these processes are not started by default.
+  # No production admission permission is granted by enabling a Compose profile.
+  run-worker:
+    <<: *process
+    profiles: [recovery]
+    image: codecadence-run-worker:${RELEASE_ID:?}
+    build: { <<: *api-build, target: run-worker }
+    mem_limit: 512m
+    cpus: 0.5
+    environment: *environment
+    secrets: *app-secrets
+    networks: [data, provider]
+  submit-worker:
+    <<: *process
+    profiles: [recovery]
+    image: codecadence-submit-worker:${RELEASE_ID:?}
+    build: { <<: *api-build, target: submit-worker }
+    mem_limit: 512m
+    cpus: 0.5
+    environment: *environment
+    secrets: *app-secrets
+    networks: [data, provider]
+  provider-relay:
+    <<: *process
+    profiles: [recovery]
+    image: ${PROXY_IMAGE:?}
+    user: "1000:1000"
+    entrypoint: [nginx, -g, "daemon off;"]
+    mem_limit: 64m
+    volumes:
+      - ./provider-relay.conf:/etc/nginx/nginx.conf:ro
+      - ${PROVIDER_SOCKET_DIR:?}:/run/provider:ro
+    networks: [provider]
+  maintenance:
+    <<: *process
+    profiles: [maintenance]
+    restart: "no"
+    image: codecadence-maintenance:${RELEASE_ID:?}
+    build: { <<: *api-build, target: maintenance }
+    mem_limit: 1g
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: codecadence
+      DB_USERNAME: cc_owner
+      DB_PASSWORD_FILE: /run/secrets/owner_pg_password
+      EXPECTED_POSTGRES_SYSTEM_IDENTIFIER: ${EXPECTED_POSTGRES_SYSTEM_IDENTIFIER:?}
+      DATABASE_OPERATION_APPROVAL: ${DATABASE_OPERATION_APPROVAL:-NOT_APPROVED}
+    secrets: [owner_pg_password, app_pg_password]
+    networks: [data]
+
+networks:
+  edge: {}
+  data: { internal: true }
+  provider: { internal: true }
+volumes:
+  postgres_data: {}
+  redis_data: {}
+  acme_challenges: {}
+secrets:
+  owner_pg_password: { file: "${DEPLOY_SECRET_DIR:?}/owner_pg_password" }
+  app_pg_password: { file: "${DEPLOY_SECRET_DIR:?}/app_pg_password" }
+  redis_password: { file: "${DEPLOY_SECRET_DIR:?}/redis_password" }
+  redis_operator_password:
+    { file: "${DEPLOY_SECRET_DIR:?}/redis_operator_password" }
+  judge0_token: { file: "${DEPLOY_SECRET_DIR:?}/judge0_token" }
+  mail_password: { file: "${DEPLOY_SECRET_DIR:?}/mail_password" }

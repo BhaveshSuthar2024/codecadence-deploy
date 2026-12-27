@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "corepack prepare pnpm@10.28.0 --activate && corepack pnpm install --frozen-lockfile",
+  "buildCommand": "node ../../scripts/production/managed-web-check.mjs && corepack pnpm build"
+}

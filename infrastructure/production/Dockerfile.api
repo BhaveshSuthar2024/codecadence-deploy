@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+ARG NODE_IMAGE=node:24-bookworm-slim
+FROM ${NODE_IMAGE} AS toolchain
+WORKDIR /repo
+RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+
+FROM toolchain AS build
+RUN pnpm install --frozen-lockfile --filter api...
+COPY apps/api apps/api
+RUN pnpm --dir apps/api exec tsc -p tsconfig.build.json --outDir dist --incremental false
+
+FROM toolchain AS production-dependencies
+RUN pnpm install --frozen-lockfile --prod --filter api...
+RUN cd apps/api && node --input-type=module -e "import a from 'argon2'; const h=await a.hash('native-install-check'); if(!await a.verify(h,'native-install-check'))process.exit(1)"
+
+FROM ${NODE_IMAGE} AS runtime
+ENV NODE_ENV=production
+WORKDIR /opt/codecadence/apps/api
+COPY --from=production-dependencies /repo/node_modules /opt/codecadence/node_modules
+COPY --from=production-dependencies /repo/apps/api/node_modules ./node_modules
+COPY --from=production-dependencies /repo/apps/api/package.json ./package.json
+COPY --from=build /repo/apps/api/dist ./dist
+COPY scripts/production/secrets.mjs scripts/production/entrypoint.mjs scripts/production/maintenance.mjs scripts/production/seed.mjs ./ops/
+COPY scripts/production/managed.mjs ./ops/
+COPY scripts/production/maintenance-neon.mjs ./ops/
+USER 1000:1000
+ENTRYPOINT ["node", "ops/entrypoint.mjs"]
+
+FROM runtime AS api
+EXPOSE 3001
+CMD ["api"]
+
+FROM runtime AS run-worker
+CMD ["run-worker"]
+
+FROM runtime AS submit-worker
+CMD ["submit-worker"]
+
+FROM runtime AS maintenance
+CMD ["migration-status"]
+
+# Default for Render/Railway: explicitly closed managed-hosting preparation.
+# Existing Compose services select their original named targets explicitly.
+FROM runtime AS managed-api
+ENTRYPOINT ["node", "ops/managed.mjs"]
+EXPOSE 3001
+CMD ["api"]

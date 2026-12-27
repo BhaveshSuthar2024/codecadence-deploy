@@ -1,0 +1,1758 @@
+{
+  "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
+  "sha256": "77d1adc75f2d691f92c558f9216634a5be42122eea66d8b371840a3488b64e94",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "sha256": "75a8fe5b5e673f547fb28005bf2c77d043d7e6a020fcc67e6d71e8fa443a0523"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "3b69868a8db9fc3cf52f480d55745a5a87c75cf8aa3f8acb39c04ac6ee4da11b"
+    },
+    {
+      "path": "apps/api/database/data-source.ts",
+      "sha256": "c7f9e2215ef5173606d2a69b2c8284c18197fb4b6c8bb4eac6fb726dd2e83cea"
+    },
+    {
+      "path": "apps/api/database/list-migrations.ts",
+      "sha256": "c9e22494bbdae4595eaece07907cf56ec502183af1bc4b7dc7689b9adc09f89a"
+    },
+    {
+      "path": "apps/api/database/migration-registry.ts",
+      "sha256": "4c734051e7bb208597abb31bbc7d42069ae3192fa2b3d699bba1acff849c1a7c"
+    },
+    {
+      "path": "apps/api/database/migrations/1793706065838-InitialAuthSchema.ts",
+      "sha256": "3974859b39b0b30cf77053f045692a47781dccad24b4307fd896d933731cefaf"
+    },
+    {
+      "path": "apps/api/database/migrations/1794646891969-ProblemDomainSchema.ts",
+      "sha256": "8dabda4757ecf1f2b262e7ff4f7d2d953355d8081b41c98d33285a401d88ef6f"
+    },
+    {
+      "path": "apps/api/database/migrations/1794652462755-AddUpdatedAtTriggers.ts",
+      "sha256": "44c30b2b7388f85fcb57e1fe3f0e8fa1629591c2d2733117e4dafe37cbc7531d"
+    },
+    {
+      "path": "apps/api/database/migrations/1794653653168-AddProblemTitleTrigramIndex.ts",
+      "sha256": "1765044fd43bb2320110659945aadff806632194c5e7ee0426657f8f8d1735cb"
+    },
+    {
+      "path": "apps/api/database/migrations/1794654000000-OnboardingProfileFields.ts",
+      "sha256": "1c973271e7b8763bcbaaa368530e6d041d238021882a971c324c35222e0e0060"
+    },
+    {
+      "path": "apps/api/database/migrations/1794655000000-UpdateJudge0LanguageMappings.ts",
+      "sha256": "3a483f406a8aca0de14a516dc611569889a83eb4b758c2b8c743f25dd612cb8b"
+    },
+    {
+      "path": "apps/api/database/migrations/1794656000000-ExecutionLifecyclePersistence.ts",
+      "sha256": "97792bedb63ab07e830424c3b96dc48def51f892f3b280e438a9e18aaaefb70f"
+    },
+    {
+      "path": "apps/api/database/migrations/1794657000000-ExecutionEnqueueDispatch.ts",
+      "sha256": "b0ee08233c3d512deecbaaa106cad43cc47d20fb7ce972429bc05828558507c9"
+    },
+    {
+      "path": "apps/api/database/migrations/1794658000000-ExecutionWorkerLiveness.ts",
+      "sha256": "e9932b05e412767cdf58f97a135ecabd871cf97c4c096391d2f1dd07596ea5cc"
+    },
+    {
+      "path": "apps/api/database/migrations/1794659000000-ExecutionTerminalRelease.ts",
+      "sha256": "7593ee9f5354e46dc5b040a70f64f0dd467757e4fdc2cfc79d7a3f21c3614633"
+    },
+    {
+      "path": "apps/api/database/migrations/1794660000000-ExecutionReconciliation.ts",
+      "sha256": "bde31b8b287e8a20357a240946dc646e2b11948971765c31bfdad0bbce0ebd55"
+    },
+    {
+      "path": "apps/api/database/migrations/1794661000000-SubmissionSchemaFoundation.ts",
+      "sha256": "73f3d6e5895c3ceb442fb918eb40c70b00aed1e8168c393b72c8e273d5c34482"
+    },
+    {
+      "path": "apps/api/database/migrations/1794662000000-SubmissionOutputPolicy.ts",
+      "sha256": "c86a88ffc75e8a66f4bb7b1e9c462f39b52bb2f8a2d5ea302db3b352acd1ea12"
+    },
+    {
+      "path": "apps/api/database/migrations/1794663000000-SubmissionJudgePersistenceGuards.ts",
+      "sha256": "9734eb6574533350e6b0d1e95ab3789191f1d8c91df7db057f1c24defac2a467"
+    },
+    {
+      "path": "apps/api/database/migrations/1794664000000-ProfilePublicFields.ts",
+      "sha256": "5be769a785ca5f243b21a7ece15b7ec3dcf803adbbe61a0146cb92a3b2da55fa"
+    },
+    {
+      "path": "apps/api/database/migrations/1794665000000-SubmissionQuotaState.ts",
+      "sha256": "e3fb0593aa6a225c692725efdad0600550c9c2edffd031f5a9ae24f615728311"
+    },
+    {
+      "path": "apps/api/nest-cli.json",
+      "sha256": "bcb15e3049ff5d131762d2bfe3a6f917c3c64c83ac772467a4073975cd423b5b"
+    },
+    {
+      "path": "apps/api/package.json",
+      "sha256": "9e36fa9e3de4b73361e36a423a87e342667891b87390f2bf57ef968e36344859"
+    },
+    {
+      "path": "apps/api/src/app.controller.ts",
+      "sha256": "aee9697eef9c3cd5866d81d99922efff7707c5b8e2b94bff0f18f44bcbf8d526"
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "sha256": "e16303bcd9e312989c04c7be2d8a226c3a5fca8af6e93970304106141865ab1d"
+    },
+    {
+      "path": "apps/api/src/app.service.ts",
+      "sha256": "eaf8514ce110fa428a93a27408df4d06d133dbd9ed0a775c315ddfdd507853a9"
+    },
+    {
+      "path": "apps/api/src/audit/audit.module.ts",
+      "sha256": "d855c51227799020e6f762da6da46f177be80bde4c0234974b0df569ed8c74cc"
+    },
+    {
+      "path": "apps/api/src/audit/audit.service.ts",
+      "sha256": "6de6e0585da88a686240a554f231a6ea256b096fc08cb7660de6b98e3614c49e"
+    },
+    {
+      "path": "apps/api/src/audit/entities/auth-event.entity.ts",
+      "sha256": "f9e3a45e2964f6095d5974aaff1d2a997cdd5c63f613b8f1dee6b056cf4ab40d"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "sha256": "62a9c4a7de0844d5b2cde0790821e035ca0527a54bb96b544e02df9c4f7239f8"
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "sha256": "1d88c663ef064a7ee087c7a0f4c85d886662bc5c5e3004516ce5a7a09fe5d598"
+    },
+    {
+      "path": "apps/api/src/auth/auth.service.ts",
+      "sha256": "27b976a13b31e4466f9d12a39508ab495d9c93a7b32437bbe65f6a4ca346361c"
+    },
+    {
+      "path": "apps/api/src/auth/decorators/current-user.decorator.ts",
+      "sha256": "5c17e498b8fe4b9c0a0ecf22b3d406ab399620ea1c30c19f42b8f2c9aa765c50"
+    },
+    {
+      "path": "apps/api/src/auth/dto/complete-onboarding.dto.ts",
+      "sha256": "4dff287d70e2fb58d4fbf034949e7bb670b65d85697fc512b3ad4eceff787125"
+    },
+    {
+      "path": "apps/api/src/auth/dto/forgot-password.dto.ts",
+      "sha256": "718c7f58a8e1dac6349b6fce534c7f132a65f67f645492e806d88300efa41ef5"
+    },
+    {
+      "path": "apps/api/src/auth/dto/google-auth.dto.ts",
+      "sha256": "2fa349b8368602478c12a06151d803c40a82b0c1cabbad5e0807bd29f25500d8"
+    },
+    {
+      "path": "apps/api/src/auth/dto/login.dto.ts",
+      "sha256": "ff0c7ca0dd4893b6581b0e6aababaa2efcb9ac3efbedac512bae2ae0a081f595"
+    },
+    {
+      "path": "apps/api/src/auth/dto/register.dto.ts",
+      "sha256": "dc00b484f605e85808480fd6cebc6d97690ce0146e7c1d0eee70fd3d394eb82b"
+    },
+    {
+      "path": "apps/api/src/auth/dto/resend-verification.dto.ts",
+      "sha256": "b1ae7999c2f09b0740d9e99174b1f292837bcd9bdf291bac995e1a27f094b180"
+    },
+    {
+      "path": "apps/api/src/auth/dto/reset-password.dto.ts",
+      "sha256": "5b6bdd88face3a37015d8508eee8cc40067b5cb23f0839147a799b4a36f40427"
+    },
+    {
+      "path": "apps/api/src/auth/dto/verify-email.dto.ts",
+      "sha256": "b48d1f99996213ca42b9afc19fe3fcb875dc147caa4c3a73eb14142866fefaca"
+    },
+    {
+      "path": "apps/api/src/auth/google-identity.service.ts",
+      "sha256": "70b555af504ae101679cd1e286b7d24581c216d9a1d91404b49f7833a8a3edfd"
+    },
+    {
+      "path": "apps/api/src/auth/guards/csrf.guard.ts",
+      "sha256": "852387ac09596ae2167fc05cf41b3f7a557fbe3c0b58e3467b363438d71f7027"
+    },
+    {
+      "path": "apps/api/src/auth/guards/onboarding-complete.guard.ts",
+      "sha256": "5b905a52527232630a1ccc0997fb7260625cb823d8c7648b06227b5a2b679e2f"
+    },
+    {
+      "path": "apps/api/src/auth/guards/optional-session-auth.guard.ts",
+      "sha256": "c634cf5d2d287eda385eaf63ecb5aa1c154765c41cae2863045141b9fd777e10"
+    },
+    {
+      "path": "apps/api/src/auth/guards/session-auth.guard.ts",
+      "sha256": "f0738d9ff446b0dd0f39a2f87eb616ffb66e160b2f44117064e96e5fa0fac760"
+    },
+    {
+      "path": "apps/api/src/auth/interfaces/authenticated-request.interface.ts",
+      "sha256": "ba34d2ab18e3fb369d580f6ecb5b04298a4d7a57064838d6375a77645b6aa0b0"
+    },
+    {
+      "path": "apps/api/src/auth/session-cookie.ts",
+      "sha256": "db34e6b985d7292377132f03220b1ebacf9337aed56c077620810e4c0f4a2cc3"
+    },
+    {
+      "path": "apps/api/src/common/rate-limiting/rate-limit.exception.ts",
+      "sha256": "13c19d864f1092ded327368e1d469980dc3295c1d29f6e129b31755e8c93bffc"
+    },
+    {
+      "path": "apps/api/src/common/rate-limiting/rate-limit.module.ts",
+      "sha256": "29e92e6f2ea057c39d879b0b8a6b1b784119e844a40a41461cba7dbb1a05bef1"
+    },
+    {
+      "path": "apps/api/src/common/rate-limiting/rate-limit.policies.ts",
+      "sha256": "9276ab841c58f6003c28cd01e3672c72bbaf446e26ef00489af6a30ec660a3d7"
+    },
+    {
+      "path": "apps/api/src/common/rate-limiting/rate-limit.service.ts",
+      "sha256": "b0a48b3ad51a9558d2cfdfe464f79ed313bc61373ed062bba11739097caedf14"
+    },
+    {
+      "path": "apps/api/src/common/rate-limiting/rate-limit.types.ts",
+      "sha256": "408049b62ef2482f6c8be30ed1b1676bc52ad8680970788ee9dbd5129452a3a9"
+    },
+    {
+      "path": "apps/api/src/common/security/token.util.ts",
+      "sha256": "f45e30bcfe3298d142e60dce73d59d094e2b1039287a84d5de41f3b962bfe8cd"
+    },
+    {
+      "path": "apps/api/src/config/database-transport.ts",
+      "sha256": "dba65d4553cc636407ed1c15307217c7588400dff999d9bb51b492d3ff602b03"
+    },
+    {
+      "path": "apps/api/src/config/database.config.ts",
+      "sha256": "2f4a2868c7937d75480bcbab7925053381af682e9987e53070d36041639afb48"
+    },
+    {
+      "path": "apps/api/src/config/env.validation.ts",
+      "sha256": "31362fd70ee5c0410efb71496626f06e3b199c820cfe252950282af4937af728"
+    },
+    {
+      "path": "apps/api/src/config/execution-activation.module.ts",
+      "sha256": "440e8103f1216f08b449454c08b42eb2aa17d4ac4f3982d332023ea37b1e502a"
+    },
+    {
+      "path": "apps/api/src/config/execution-activation.policy.ts",
+      "sha256": "1830704b26cf735274073d3e168b3fcf4b7bbc30eb976982fd5655dab65fe057"
+    },
+    {
+      "path": "apps/api/src/config/execution-integration-preflight.ts",
+      "sha256": "95899245bc6cc9d0dfce109ba703d1edaaae88e412d76403bff2f62d4cb8e940"
+    },
+    {
+      "path": "apps/api/src/config/execution-readiness.ts",
+      "sha256": "cde518b000f03b79336e9fa77425f184d6e110ede4656d2d73c226e485acf05e"
+    },
+    {
+      "path": "apps/api/src/config/http-runtime.config.ts",
+      "sha256": "9ee36aab27bce5d33c4ac30acc4f9af6334b5916346dc0fc1435ae2ca9482557"
+    },
+    {
+      "path": "apps/api/src/config/protected-runtime.module.ts",
+      "sha256": "7885114a27ad2fffb64c93d3976ffec52dcdc9029b05c454eb259deecceb614b"
+    },
+    {
+      "path": "apps/api/src/config/protected-runtime.service.ts",
+      "sha256": "51259b262ab9da45256a756d5da20f725b172c709e56b3f842949669f376af08"
+    },
+    {
+      "path": "apps/api/src/config/runtime-authorization.ts",
+      "sha256": "c78c1821f7889e8a1f71675e4fc4fbd52c117e5690a03ee4e779ce50356c4b3e"
+    },
+    {
+      "path": "apps/api/src/config/runtime-bootstrap.configuration.ts",
+      "sha256": "61a80be85a2d214464577df4fe92386b483183daa333d859aeb54a28ea823c6d"
+    },
+    {
+      "path": "apps/api/src/config/runtime-configuration.ts",
+      "sha256": "c6a414be15d0f43e3a12bb889cefe7571ce33188a1129f62202a7e37d6d2e99a"
+    },
+    {
+      "path": "apps/api/src/config/runtime-contracts.ts",
+      "sha256": "b20c369039280fcf6a61fba11aa9c2e940c8c85cf7da0627ab37c060348cfb64"
+    },
+    {
+      "path": "apps/api/src/config/runtime-manifest.ts",
+      "sha256": "ce1691f27e0c22af5aa9771184e61d9bf2879324e582c3ddc81b1d44cb428aa7"
+    },
+    {
+      "path": "apps/api/src/config/runtime-profile.validation.ts",
+      "sha256": "53d2357fb34a9315a38e317340e0936c57d6ec50fd3ea5637ef2269f59a62556"
+    },
+    {
+      "path": "apps/api/src/config/runtime-provider.authorization.ts",
+      "sha256": "5e8056a661d5db7b3cb92a662a2822b4e604fa5abf55c6c4663629d1d19b3952"
+    },
+    {
+      "path": "apps/api/src/config/runtime-resource.verifier.ts",
+      "sha256": "f6fc84a27f77508f9720805ee7aa66ce858fc11778f84c2d5be79c58d7cf4a1f"
+    },
+    {
+      "path": "apps/api/src/credentials/credentials.module.ts",
+      "sha256": "8edc95f2c2410f46b4bdc8f1c27575117acb3baf0aa40a473bcc034f5a4e1c30"
+    },
+    {
+      "path": "apps/api/src/credentials/credentials.service.ts",
+      "sha256": "0119720483d60ad88470daddf005a5656c4624b2ffad710fe58f170e42d0472f"
+    },
+    {
+      "path": "apps/api/src/credentials/entities/password-credential.entity.ts",
+      "sha256": "e10a0c6c695a0f19f6fb7beb4419f3f22fabf5372de66039675c2c81aae248b2"
+    },
+    {
+      "path": "apps/api/src/credentials/password.service.ts",
+      "sha256": "9427338dd4fc840515a662cf7ef982f71b07d28062607e692d0734b99f83f73e"
+    },
+    {
+      "path": "apps/api/src/identities/entities/auth-identity.entity.ts",
+      "sha256": "2f3d16b1cf27cbe8ae2956af1e6a0469594aa02c733f8165c90556d29ac08933"
+    },
+    {
+      "path": "apps/api/src/identities/identities.module.ts",
+      "sha256": "4aa01ee4fa1fbe88a58a8ed776cb6bee822a860d8fc126fa5727efd98d43bb18"
+    },
+    {
+      "path": "apps/api/src/identities/identities.service.ts",
+      "sha256": "1f4de27edd082f244b4cc53a9f99c8f30610738efe3f7b3652b59548d3585230"
+    },
+    {
+      "path": "apps/api/src/judging/entities/submission-test-result.entity.ts",
+      "sha256": "a952470ace5bab43f2b3f1068e396f9add0bf13856ba17a5e60eceab779ffb79"
+    },
+    {
+      "path": "apps/api/src/judging/entities/submission.entity.ts",
+      "sha256": "a8743471be6ad8578031a1521861cf57084cee2b9262d569ac7b06d8f78bfea9"
+    },
+    {
+      "path": "apps/api/src/judging/execution/dto/run-code.dto.ts",
+      "sha256": "7b8e29a2c6534eaf06eef6d91f3de5bc13114bb2fe28ef90f2d6679aa5a52f1e"
+    },
+    {
+      "path": "apps/api/src/judging/execution/entities/execution-enqueue-attempt.entity.ts",
+      "sha256": "bc5fbd28a30a06cbeb464c72b16e7d7a89637fc250d9216868ee68399459c1c6"
+    },
+    {
+      "path": "apps/api/src/judging/execution/entities/execution-idempotency-generation.entity.ts",
+      "sha256": "e6b1b81730404e14b4b5bba14494170ed550052353eaf45bf46dbe83a2367821"
+    },
+    {
+      "path": "apps/api/src/judging/execution/entities/execution-idempotency-key.entity.ts",
+      "sha256": "a97f36eb1ab2acdd152b874042180a979110c72028b40a9759ea1152b76187ce"
+    },
+    {
+      "path": "apps/api/src/judging/execution/entities/execution-lifecycle.entity.ts",
+      "sha256": "8d916b99acc20b5c3d7457b379095537c711fc40a0ff651f46a1ce32feeb88c0"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-enqueue.service.ts",
+      "sha256": "314de0f278fc9e893dd1b9715377113981a38fc5b75b462b6d2cc17b6eb7d293"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-lifecycle.persistence.ts",
+      "sha256": "fc5e66dacb9aa825fc5e7d3f299d6bf3f08a072e3e2e8c3b5540a7efd8219fc1"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-lifecycle.types.ts",
+      "sha256": "000448afbb53e38dec42f1bcd68a967535f59608b7c90b364994af5c3cfafa55"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-provider.module.ts",
+      "sha256": "a74efad2030afb9262d08b0fea8970668383c57e721f8fe5135c4a29116e7b41"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-provider.ts",
+      "sha256": "26185c3a458526a6e1e721f91d1b1b58cd06d30e456c9f46415819b571a515c4"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-queue.module.ts",
+      "sha256": "ad6429c2d363c0196129e48bdc3b70ee5de06fcb234062b8959cd745656c0a9d"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-reconciliation.scheduler.ts",
+      "sha256": "4a15a338a577bf6f60f218518ed10154d1a9f8afec932f55464b5a524ebc390e"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-reconciliation.service.ts",
+      "sha256": "9e32b2636e9f99e29c1eb5769046b5baa388f8980cd613663968fc464dbb19b9"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-reconciliation.types.ts",
+      "sha256": "8f3487f96248ff8c4e496fb2a04ae55674124e6a273e5f0ff1a16d95e98ca7ab"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-request.ts",
+      "sha256": "2bba9194d971eea917a0385ea7f151e84cd16e50e6a5352580aadfa018e496d6"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-result.ts",
+      "sha256": "deb8f049b861ac9c20ed792fffcc469a9a401053952f62f3b4542f38ad6ecbce"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution-terminal.service.ts",
+      "sha256": "92edde1db93e1c2fbbd5b7e7b583cc2032e0f73b78014a64271e3b490a5e5ba1"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution.controller.ts",
+      "sha256": "48c3b6dcb1e68e5b9e7ef7147c45dbcf2f7fb8858be1f6255b38e67bbf368366"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution.queue.ts",
+      "sha256": "50b94b7e74e70dffccf2959d90415e5bf079cd1696dea78c1239edc083b9b538"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution.service.ts",
+      "sha256": "82627c0753060ac2e982b21b7abeaf8a3bca80495b37d6eb05b146c6c1a6824c"
+    },
+    {
+      "path": "apps/api/src/judging/execution/execution.worker.ts",
+      "sha256": "e1ef80da7dc3d73e76a66a66c409f50467d6a32a71d64cd2e0821c833294164e"
+    },
+    {
+      "path": "apps/api/src/judging/execution/judge0-execution.provider.ts",
+      "sha256": "159d363c7103d3dbd952dec3fc09c30c414ebd644067545769088ef00868ab85"
+    },
+    {
+      "path": "apps/api/src/judging/execution/protected-execution.worker.ts",
+      "sha256": "786d72605a1b963e5eefbab2ff1bcb9ed20eff3753855e06054284a60bf4d5b9"
+    },
+    {
+      "path": "apps/api/src/judging/judging.module.ts",
+      "sha256": "b1a8eed750ada87385f07a32b36867bbeb4f40c51c61782552f9d1818e3b2591"
+    },
+    {
+      "path": "apps/api/src/judging/submission-test-results.service.ts",
+      "sha256": "d236d0c5922da2e97320b14cec92df73a46e5994862fc4a5acc7f4adb7167556"
+    },
+    {
+      "path": "apps/api/src/judging/submissions.service.ts",
+      "sha256": "775508b4cb66cc6dde8e64b8520d4055bae6c601edc056c2e4e794fa48977b87"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/dto/submission-request.dto.ts",
+      "sha256": "e3862aeb9af37760f2c4262e66b5dc0601bf5ff33ee1af84e6e19473ef968879"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/entities/submission-dispatch-outbox.entity.ts",
+      "sha256": "7bf6a1c0ac14ccd1e002fd964fbe595b5a95976a1e86de84d3643e267b29e6a0"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/entities/submission-judge-attempt.entity.ts",
+      "sha256": "076f8a27ed5ef67d2e24f7fcc9ef40ae08065199762696eb5dfe3aad1e819b31"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/entities/submission-quota-state.entity.ts",
+      "sha256": "2b545d6061b5ec8b374aec85e9a3bc40ab61565aad406f892370abdfdd770012"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/judge0-submission.provider.ts",
+      "sha256": "0a93f8b4aba59c2912ea47b00728ef2d25e7cd524cfc3b97e72d5fe7f7aa917e"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-admission.exception.ts",
+      "sha256": "e019343eb1def1a803e5643ba8ff807cbfc7f362dd7f07f3d700008885847130"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-admission.gate.ts",
+      "sha256": "1412514a17478b88ee8f0c6d0579c866670a9f78bc0d6675b9f364f495004af1"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-api.service.ts",
+      "sha256": "b0c2c809233247f8c6c15055dfcbf4901a99253ab6b2e3479ba3e0fd23729175"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-creation.exception.ts",
+      "sha256": "2862c88a4abe16bd799a8f738692ee817762a74b50ed46c72b0ebea096ea21c4"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-creation.service.ts",
+      "sha256": "db41152dd414c0417c91da1cf7db79cccda4c4015a7979427af6c90e5f5c47f6"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-dispatch.config.ts",
+      "sha256": "5a81d034b9fde4726d3929f4d19d6d1762e7bcaba4e82a86b1e8c18f9f6700dd"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-dispatch.service.ts",
+      "sha256": "e4e7b2c61f2680cc19ada8e8d101a734558f6d3f3e1da559d02da681f3c8e6b1"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-execution-provider.ts",
+      "sha256": "e45f1d43f91cfc8d94325a19fa69885436dc7acccf6b72f9a81cb208dfea693a"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-finalization.service.ts",
+      "sha256": "1f0367d3f9c9cb89489aa30cdc97d27a195439febdfee68ea0a02ba2eeff5780"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-fingerprint.ts",
+      "sha256": "2ee8882b6330a6cfca6f6485eaf07be2aa992556eb4b812a5447c4d930b33854"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-job.processor.ts",
+      "sha256": "353caa453c53c780bd4bc855d4caffe5ee6cbc5ba291768bcf70a9c1ebe821ff"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-judging.contract.ts",
+      "sha256": "0afe658737a3f44f3326e28a8dd05d2ee8d77586938c282d94631697227f956e"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-judging.state.ts",
+      "sha256": "93ffac6d219ac4adc97d2e7b4a799b624f01dc38a4be94b62e2a4f84f5332244"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-output-comparator.ts",
+      "sha256": "ccc61b7c49703ffb207308cd4a59f50e10b7ba477667af17695781f7e2226ba6"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-output-policy.ts",
+      "sha256": "075ae1f02b4593c89e698c450ef9a71dd9c872734d38d2f40491be3ae022a20f"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-processing-budget.ts",
+      "sha256": "53be684062550ecb11b9f934289c281999670d90b8c832f42ed880707c25a824"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-processing.contract.ts",
+      "sha256": "99644a07095ed41449d2d7300f7e7cdc4ac5f434c5116961d75a1d154e4f63b8"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-provider-decoder.ts",
+      "sha256": "3b03eb474645b01dfadf4bd2ec8554ff104b639d421ac453343e1f22436a086f"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-provider-result.ts",
+      "sha256": "1ed0cab05e63e40aee919b8454b8e3a0f4a8851796dbea5af25ad75cea004b73"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-queue.exception.ts",
+      "sha256": "9a03378b138d76ada55ae707f6e0dbac6a004802dcb54b6ae4cde935f62113bb"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-queue.module.ts",
+      "sha256": "67bb708f758e64da83442ce29c9dd93faf8568c2bd58e085e7231a10cc7bc022"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-quota.activation.ts",
+      "sha256": "f908011da12a41158f5c77da01db85f4e8fe1984ba9aba54fd259aa4c49491fc"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-quota.exception.ts",
+      "sha256": "ad19263548526e2349507fcc2bd50ce6e65b37172833c113e27fb8d6319d6b5c"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-quota.persistence.ts",
+      "sha256": "7eebca58d429d6a8b1200986478b17ebcb1f1a0d22c3f323e65053f063ded594"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-quota.policy.ts",
+      "sha256": "26fcf9e53e90bf4979c77d52074c91dc73ec31636cf5ba9d42d70c45131f8ecc"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-reconciliation.config.ts",
+      "sha256": "521ee31d0fd18eae03b2b0941637ed7862ebde1e0d4bfdb40ecd610555fbdfd5"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-reconciliation.service.ts",
+      "sha256": "ae3757377461afc23ef34bed8581c5670f22f3ea3918c874646e3560c194481a"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-recovery.ts",
+      "sha256": "0774ad41008aa02042957d1ff14064c11f1fe3c62266df811df6413844d28bc7"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-result-fingerprint.ts",
+      "sha256": "381d644181e9c24e610a239cbae463cfbe9e8cf04f0126c2fb881252029c96e3"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-resume-delivery.ts",
+      "sha256": "cdc1950c54063e62ced9446f61a8dc5d208b1a95a17818ae11a1df0a85e1874a"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-sequential.processor.ts",
+      "sha256": "6ace51e87d90ee1f9a1b03a0d7e245bb1dae3096eefda0c64d32377befef4cb7"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-startup.config.ts",
+      "sha256": "b20af92c004f742103d3c380226d3ba206420e8da41c1fed322e8095835275ee"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-transaction.ts",
+      "sha256": "89d482ecd92f04a1c9fcdd625d41583e5e71d5e23e652090fe4aecc7c94c558e"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-worker-runtime.config.ts",
+      "sha256": "6ecfc749322293d7c56cc8fb0d89b3ae19e2db6abd7f8bee493dd00059898f9c"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-worker.config.ts",
+      "sha256": "0b949c950786ff944aacc89bc1d275b62a5a6df3d0811c468c9ac56129516008"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-worker.module.ts",
+      "sha256": "dd0a040419c95ed5a64a78c826e07efc8b0c0fc4f5aac096a738a72d150caae9"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-worker.persistence.ts",
+      "sha256": "c401d05ea3d975837c3aeae3fc963edeb27a01d3268d56a0c5c4009e71965a28"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission-worker.service.ts",
+      "sha256": "49ecbc9983c9052ad44f1b1f8351297252c82d8951092a5e3e556ed2dafa1b13"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission.config.ts",
+      "sha256": "3d412fbc3863e3966bc5ff95bb9e75db83adda0c5657fe5d2333372c1b738e91"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission.controller.ts",
+      "sha256": "298c059dc54e37b68991150123628862e94f8054885a2362dacd1d4c814700d7"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission.queue.ts",
+      "sha256": "408640e43c6102024e83fa3f406c675d62c984ce3d8b6c3102eb6fb4a90aef3c"
+    },
+    {
+      "path": "apps/api/src/judging/submissions/submission.scheduler.ts",
+      "sha256": "bb969cbdbaca4a05b41f38fe1145aef5f089e4232dd1b9e0cea9c488c9f41fa9"
+    },
+    {
+      "path": "apps/api/src/learner-activity/entities/user-problem-bookmark.entity.ts",
+      "sha256": "0a1ecb6448b43088455f844c4eb8d619c2f6b5b93ff25f85ab2b8445dbdc9177"
+    },
+    {
+      "path": "apps/api/src/learner-activity/entities/user-problem-progress.entity.ts",
+      "sha256": "009852af4b4f01cf817326fbb55079a0560ae1d1b74542054f6ca38befac1c59"
+    },
+    {
+      "path": "apps/api/src/learner-activity/learner-activity.module.ts",
+      "sha256": "09501b93e6356297d770ffe3c7585f39a7f63aa43b6b05ad91e4e384b57bc8a0"
+    },
+    {
+      "path": "apps/api/src/learner-activity/user-problem-bookmarks.service.ts",
+      "sha256": "7ec16d81773dcf25ff56df5bb166aa6da0a0e9fdbd0e5a35be5724274967449a"
+    },
+    {
+      "path": "apps/api/src/learner-activity/user-problem-progress.service.ts",
+      "sha256": "f9280bcec160395a8b20a1e65134242c4ea6d9b2a9bdbfeeb6385b58b51ad93c"
+    },
+    {
+      "path": "apps/api/src/mail/mail.module.ts",
+      "sha256": "b9072215a236cd148da9f8ddd6174e776e6872cdfe73c8c464c46e570d1b1a26"
+    },
+    {
+      "path": "apps/api/src/mail/mail.service.ts",
+      "sha256": "dd8b86eb3703cebe73a195d83481d9e6c8b3b98bd28da7cf45b9604d707ce344"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "sha256": "276d0b341237820ee4da52347d034dd13e9e10ffb06a2b971ffcde434a94f4fe"
+    },
+    {
+      "path": "apps/api/src/problem-assessment/entities/problem-test-case.entity.ts",
+      "sha256": "038608a0d015f3b3d462278f85bd205fa343d5f3d18c787f48f26d2c3d13aebf"
+    },
+    {
+      "path": "apps/api/src/problem-assessment/problem-assessment.module.ts",
+      "sha256": "e135e68cab9a23780fee7243ecab1cbe0a7d08431f1dddf69187abd2a8b0d68b"
+    },
+    {
+      "path": "apps/api/src/problem-assessment/problem-test-cases.service.ts",
+      "sha256": "b0f38a372ba052855d80a0107ab9f9b06d8d7c8a7b36977b87ba4ed3167b3276"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/dto/problems-query.dto.ts",
+      "sha256": "d3bc256d353297fbed33a80ecef2bd3c26c18c1bf4c1f727883bfdd9220e306c"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/dto/set-problem-bookmark.dto.ts",
+      "sha256": "e72f5bc2b3729e3f83c1bbe384ee361cb72c1de7ea3b7885c413aab5411790c0"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/entities/language.entity.ts",
+      "sha256": "2c008f357f74457a167eed01d4c1d48ecc6e593c205141845499465c21394327"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/entities/problem-code-template.entity.ts",
+      "sha256": "686a5d528c50156247e5a066421d7e7c2337268caf87bec04e75ed80f9385290"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/entities/problem-tag-mapping.entity.ts",
+      "sha256": "a572ab3ac5e2a2eb40d1b74c7630e513027d1a7a2613a003b8cb18d94b3bfaed"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/entities/problem-tag.entity.ts",
+      "sha256": "a065da74a609d0c0ac9e3d534a46e7553fe9d552b9491a8f76dc70e334f437c0"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/entities/problem.entity.ts",
+      "sha256": "cbccd588641bb9f450f51e5c976f6062fe7d76380de21f58e3eb02a3981b1cfa"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/languages.controller.ts",
+      "sha256": "4527469a01f9f21611ff0fadd4e5826fcd34d55a472668746fd28f0e6b3268d9"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/languages.service.ts",
+      "sha256": "b84878ed88cb80e3e86b168313618e2dff2f26e30bcdbc0612504dcd865a719c"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/problem-catalog.module.ts",
+      "sha256": "172f52766284bc6e14749ef47c3b8b5a57e4dd54b3d4d58b17e7a9eb1a04698e"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/problem-code-templates.service.ts",
+      "sha256": "59328434849b3bfbbabd830022514b6dd048cbab2a5857e2cc1d2a8f70ddb27c"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/problem-tags.service.ts",
+      "sha256": "9646e03f2e66fd4e38708d880b2f2b6ad877b7b76f5db32c51a0982e9cbbafc6"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/problems.controller.ts",
+      "sha256": "7f88a95f1509d353204338c1ea21d9b6993d29772eaaa7023c714b3a8882e7ef"
+    },
+    {
+      "path": "apps/api/src/problem-catalog/problems.service.ts",
+      "sha256": "adf16a77e35463068b52fd3c6f69deaec530717c90a123d0e078c5ea9dbe6586"
+    },
+    {
+      "path": "apps/api/src/problem-statistics/entities/problem-stat.entity.ts",
+      "sha256": "7ad059b58f2db3a087cd3e47906fd2581abba9b95e4ff573183f574a91908edb"
+    },
+    {
+      "path": "apps/api/src/problem-statistics/problem-statistics.module.ts",
+      "sha256": "b22efc94f883806542dbf3d54e08895ea9a66053acaa40e7db8480d57f9c7f4f"
+    },
+    {
+      "path": "apps/api/src/problem-statistics/problem-stats.service.ts",
+      "sha256": "6994163b4e2171da0af4961cf5d45768da9830c10c5f8233e969ce1141787b36"
+    },
+    {
+      "path": "apps/api/src/profiles/dto/profile-request.dto.ts",
+      "sha256": "ffaeb12ee6e6564d3c6cac4d535260502d76fcbc2339641ef8f81cc20f9a44e8"
+    },
+    {
+      "path": "apps/api/src/profiles/dto/profile-response.dto.ts",
+      "sha256": "b44bbdc7d91ba65d611c22ea4f3b653801344bedac2909b50f121989a7682f9a"
+    },
+    {
+      "path": "apps/api/src/profiles/entities/profile.entity.ts",
+      "sha256": "de6882451608f777ea6f93874355120d8297ae0960a02d91912dd056382436af"
+    },
+    {
+      "path": "apps/api/src/profiles/profile-api.service.ts",
+      "sha256": "ed1dfd6c295746ed561abd27f73bc8e7061346b12cf3c2a698552166ea76c08a"
+    },
+    {
+      "path": "apps/api/src/profiles/profile-statistics.ts",
+      "sha256": "570be8c0f839ac6c9006845dfc7bf7ca647e995bd784ec06452dbb4c5103099e"
+    },
+    {
+      "path": "apps/api/src/profiles/profiles.controller.ts",
+      "sha256": "da33309cdc2d5a8176649904570e4ca338fb50afd4ac1a1d3a08486a75431b6c"
+    },
+    {
+      "path": "apps/api/src/profiles/profiles.module.ts",
+      "sha256": "7c824befa5f3860e9d7df54082c1d9cb5f070f84abe8dd593356234c448bea94"
+    },
+    {
+      "path": "apps/api/src/profiles/profiles.service.ts",
+      "sha256": "0da776c5e5206b265138a1463ba4769323fc1958395852cf26dbf2c6e2e0c561"
+    },
+    {
+      "path": "apps/api/src/sessions/entities/session.entity.ts",
+      "sha256": "ad31026382306f151eccbd9d33209e799f68cb96c7be2a9b341469c199bedea4"
+    },
+    {
+      "path": "apps/api/src/sessions/sessions.module.ts",
+      "sha256": "b31e2579322a2e6b8fdfd757eca6ee7aea229bf863bee97beaf251dcdb22d65a"
+    },
+    {
+      "path": "apps/api/src/sessions/sessions.service.ts",
+      "sha256": "d0b0baea18b613e35eda6ba5eea89f1e9fca3f894acd7ea9f41b0960b931070f"
+    },
+    {
+      "path": "apps/api/src/submission-worker.ts",
+      "sha256": "f6cfb3bf4d3ad1304c870add46077ade7b9362d468f5061a2726574cf15bcb7f"
+    },
+    {
+      "path": "apps/api/src/tokens/entities/auth-token.entity.ts",
+      "sha256": "5643afe41c884c5872844306dfc8112b3c4b1b37e96fab1eb8946311fa83681f"
+    },
+    {
+      "path": "apps/api/src/tokens/tokens.module.ts",
+      "sha256": "cedd6791dfe4df8582dfd2e5160647dbf6419e7f7c97d377ee43b84f03b8ffb6"
+    },
+    {
+      "path": "apps/api/src/tokens/tokens.service.ts",
+      "sha256": "6c8d71d17862fcac7659a4ef3a6fc42d75dd3c949f5cd95e62eac15566a30d73"
+    },
+    {
+      "path": "apps/api/src/users/entities/user.entity.ts",
+      "sha256": "aa09ddcd3d4bb44713af9e253a547320e6a42f25b1962582c1a6ef4ac340b433"
+    },
+    {
+      "path": "apps/api/src/users/users.module.ts",
+      "sha256": "90917ca03b375babfdc977867dd4aa9e7411458c1124258f6d28055148fcdf88"
+    },
+    {
+      "path": "apps/api/src/users/users.service.ts",
+      "sha256": "43d32be4e334e790fbd70d23ea8c946059c510532a105d25e42045436ad65b2e"
+    },
+    {
+      "path": "apps/api/src/worker.module.ts",
+      "sha256": "68467384f8f98b8643a46479ff23df70f35e3a37d584da1e04b571c9d73408e4"
+    },
+    {
+      "path": "apps/api/src/worker.ts",
+      "sha256": "a94b01a1afd50550c484983ef354e51c41b89c7c443fd214c49f5075a355a729"
+    },
+    {
+      "path": "apps/api/tsconfig.build.json",
+      "sha256": "cb7da7e55000c34a23523cf2f6d3b1515354d057080f9d74e2f2c4053295a7fa"
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "sha256": "0da72ce2fd7052be7a55096194a540d0f8fde486360712a8d07d7a042a6e8c7a"
+    },
+    {
+      "path": "apps/api/tsconfig.worker.json",
+      "sha256": "10214048429b2b66929b3455ea3c11604c4175e745074f1e6b1b940433dc4701"
+    },
+    {
+      "path": "apps/web/deployment.config.ts",
+      "sha256": "5a5c0a549e5ce547cf0102330cdfd5978a25b24feb8f5d9bccc38f3d05b10d20"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "sha256": "1ec40085f7de8d0f2b6383745b5c849a7db34cbfb4088e40f64e7d9171454676"
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "4fa2867b4b7da1e9251f41c46808223a7df270a7e93e2db083d00ee4005ac217"
+    },
+    {
+      "path": "apps/web/postcss.config.mjs",
+      "sha256": "35f392a6cda661854aacbe91f12878b9944e624a681d723c78696b4cf58c9ea9"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/error.tsx",
+      "sha256": "43d98e83d7d52eb92eff9fe2f945f88d2e6e5db8a827d3a991705c07c2aecad7"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/forgot-password/page.tsx",
+      "sha256": "7aa0db0821e76dafdd4a6abeb239e75d62bd0c37508c1ae3d5e4b64228fe77fb"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/layout.tsx",
+      "sha256": "584330e0a108473f20826639f30ba97069e351ca0fb176f9b828efe408391a62"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/login/page.tsx",
+      "sha256": "54e27561812dca80d6ca0cd1998f865ebf084963d9b9b0e809dca61ace9aba40"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/register/page.tsx",
+      "sha256": "f1d8cdc5394b385377204d8e9b6d911423cf9d7e2abc42c9331ba58b64b12bea"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/reset-password/page.tsx",
+      "sha256": "4782524b276359d3d3e8ee9b3bc65a061a2d62d18cc3d2d964551a52d5703992"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/status/[state]/page.tsx",
+      "sha256": "965e17e9281cefe450da112f4b46c0c989f31a8e373b3179417d1d04dc3203a5"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/verify-email/page.tsx",
+      "sha256": "0827e47b9b6d93dcdfbb0fe896a03836e762d36899d8a2ddc77fa2c4852d40aa"
+    },
+    {
+      "path": "apps/web/src/app/(dashboard)/layout.tsx",
+      "sha256": "bf5a8779644b6f98cbea10a2e7e82cc4803f6f7b7ce6a772598c3460da4d7dcb"
+    },
+    {
+      "path": "apps/web/src/app/(dashboard)/problems/page.tsx",
+      "sha256": "ef4c4158a597528d5b5927c1177cbd48ce6ccd743695fbd9b9a785c0f77f8456"
+    },
+    {
+      "path": "apps/web/src/app/(dashboard)/profile/[[...tab]]/page.tsx",
+      "sha256": "9345dc29e0613fe32eeb4cd2fd4734a787a3aa5da9e11bc7c7dd908478c74118"
+    },
+    {
+      "path": "apps/web/src/app/(dashboard)/submissions/[submissionId]/page.tsx",
+      "sha256": "5b4383e3d4b70de0beaf99cfc3cde7398481f7d04d82c7970c6a0f08278f4450"
+    },
+    {
+      "path": "apps/web/src/app/(dashboard)/u/[username]/[[...tab]]/page.tsx",
+      "sha256": "6bd1e2246cbd61a53c846c1c2229529fe9c2643afbf41df9d43edbec694dcbb1"
+    },
+    {
+      "path": "apps/web/src/app/(onboarding)/layout.tsx",
+      "sha256": "67de9ddd17c1a337dcc7c14ddef10fb72a84ac5b55ac488efe35a51e0410a15f"
+    },
+    {
+      "path": "apps/web/src/app/(onboarding)/onboarding/page.tsx",
+      "sha256": "c6b1c85ce814b766aa16e4df2ebda03af4c0dd6de89d3868a8adf66a5700ca19"
+    },
+    {
+      "path": "apps/web/src/app/(workspace)/layout.tsx",
+      "sha256": "d8224af5bb84023dbf7e9ddedde6bfc02eca8573fce1906ce4c2748fa53130cb"
+    },
+    {
+      "path": "apps/web/src/app/(workspace)/problems/[slug]/page.tsx",
+      "sha256": "88c21bb3231f72fa13db98cf4043df8e9442ffd8938c8b70108f8d33251080a1"
+    },
+    {
+      "path": "apps/web/src/app/globals.css",
+      "sha256": "0b434beb0a3cd99f6b12be3b69512948255c8eebd71e9122db747c0ac1755021"
+    },
+    {
+      "path": "apps/web/src/app/icon.svg",
+      "sha256": "11307db72f5c3c223cef36a9e75b494e85c980fec45596175b0ab701bde9bce7"
+    },
+    {
+      "path": "apps/web/src/app/layout.tsx",
+      "sha256": "ba6f6d5d5ef0d0617fb1ffa14c9bf79118cbb6e9dfa21254f9df3419f210baaf"
+    },
+    {
+      "path": "apps/web/src/app/page.tsx",
+      "sha256": "d3404d2283a41278c41d9c41357feedbcafaeff30cc55c5ceb50cdb2feacfc8f"
+    },
+    {
+      "path": "apps/web/src/components/logo.tsx",
+      "sha256": "3ea169999e3139b2ce236329816c69b0bb24cde3fa334d5c9010d45576ea07ed"
+    },
+    {
+      "path": "apps/web/src/components/providers.tsx",
+      "sha256": "222908729e52be20994334aa6c30b36895ce9470d071e133c2fba4850e613594"
+    },
+    {
+      "path": "apps/web/src/components/ui/button.tsx",
+      "sha256": "312bbde80a8cc8158af5b8caff9111533c140d4cd1b8ed725b894495eb6db92a"
+    },
+    {
+      "path": "apps/web/src/components/ui/checkbox.tsx",
+      "sha256": "f166d946bc1015e61efd05de16b402bf03d2016df1f5b2456cd9e76278bd3110"
+    },
+    {
+      "path": "apps/web/src/components/ui/control.ts",
+      "sha256": "733abb6dc5e52b7229541b1fcbebeac104fe0e6a1b78ef8917372f0e986d9754"
+    },
+    {
+      "path": "apps/web/src/components/ui/drawer.tsx",
+      "sha256": "9d0198e276e79bb2090691435491ba54167e973efa022f3ff9dfc4807144b539"
+    },
+    {
+      "path": "apps/web/src/components/ui/input.tsx",
+      "sha256": "fb451ab4c3771ae283ed7fcac79fc687101a75a669854f0eddcf7b40959f4940"
+    },
+    {
+      "path": "apps/web/src/components/ui/popover.tsx",
+      "sha256": "ca5fbb7084bf562dc3497f733a612dc3fcf8f437019e7b516a8c5b8529299c99"
+    },
+    {
+      "path": "apps/web/src/components/ui/select.tsx",
+      "sha256": "4be9ce40f17482339f057b2f5ce69322d9b1984cc2da0f3dfa37a8ef948c1dae"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/account-menu.tsx",
+      "sha256": "ae0b2ffb20a4c550f9612d7a7aa40bb6783257953031ebf9b99bb896d42ea0ca"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/app-shell.tsx",
+      "sha256": "12cd5ce103f08f9dfb62100c06c7bf953f4b9c368da0c6f9b65d63ad5e16bcbf"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/brand.tsx",
+      "sha256": "e81505d767b911abd8bc9075c15a55c84a54022647f326148f1ec188ba3cbf80"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/hooks/use-is-mac.ts",
+      "sha256": "012b6aa27b8952c6d10e4fd27858bbcfa58a1cb9b954dac1f265e5dbe4e7fa13"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/hooks/use-practice-activity.ts",
+      "sha256": "8f91cb9e6ad10edf88541888ddad28a36a6a0d2c2c120ecc9beaab975997e75a"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/nav-config.ts",
+      "sha256": "1cde8b650a3c41feb7b4059dfa1e5a58285d84382bc95839b34b57dc93cc6a48"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/sidebar.tsx",
+      "sha256": "1b3dd38274b2a70e335940ebeb7ed79d346d35916525cb7be41554e185f6ac0c"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/theme-provider.tsx",
+      "sha256": "f67cb47a248e1e8872a224293ef40103bd332fa8978a878a1c7777e5101915c7"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/theme-script.tsx",
+      "sha256": "a5bca4ccc513b807060f0c612f2eb111fb7ebc250081dc7f7412759321ec24a9"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/theme-toggle.tsx",
+      "sha256": "579717f434dfcc2b3eb39e7f9834b13e51f1dfa327ae34993551b1323474f783"
+    },
+    {
+      "path": "apps/web/src/features/app-shell/topbar.tsx",
+      "sha256": "bcd3225cc818b5aa03a2be6cb4f03e9c250e622b32beeb0f19d53278b953d9a0"
+    },
+    {
+      "path": "apps/web/src/features/auth/api/auth.api.ts",
+      "sha256": "49decb252b354d228945e1919dae711f78f167839e904e9a5af4818959347f07"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-branding.tsx",
+      "sha256": "a5b4a567269cb395f26bd9feeaf3e7a7fed91ec57efd70aaa72c3c7c83d1c731"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-divider.tsx",
+      "sha256": "920449e3231396ecd5cb4c8ed37b7dce0e5158c91469c8dd28eb915e8af10fd1"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-header.tsx",
+      "sha256": "1bbc20ef2684a6657bcc69943e3838f29ec1bce0afc8e820ddc92067dfca88aa"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-illustration.tsx",
+      "sha256": "2d163f561715dda96135eae4bf704a73dc0f567031daaf45bccdec21d5fb45c5"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-layout.tsx",
+      "sha256": "f7566a30c2b73c0f752109091473639fac147b71b89a9941fb229b1896613a79"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-notice.tsx",
+      "sha256": "645caed46be43205a179b2a7f644ce44c2f1fcddfde2e0ced22025a23f588944"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/auth-result.tsx",
+      "sha256": "6e039161693b37f572d993c5132ae2c84a855fa50b3787a34b97f9b436179a0d"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/field-error.tsx",
+      "sha256": "6edbf65f19c39b96faf35cfa5006c0669247f7f3ac8cef627f282899c4188ccf"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/forgot-password-form.tsx",
+      "sha256": "51e9f7f096f1741c08a33589b462f30970ab86a5edb5205513e383b8fe979d30"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/login-form.tsx",
+      "sha256": "e0424c7fd969614133174e9ca58dae417a0cd0ca5d94960795ed37faf370d9e2"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/onboarding-access-guard.tsx",
+      "sha256": "4b14f4bd880464177270062f5fb70fa48cb04eee1d1f7148ae6f64b9e345957f"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/password-input.tsx",
+      "sha256": "4cc4c408ea32712c564acb1889a491d810d811220167c560c8ea663ec902d295"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/password-strength.tsx",
+      "sha256": "405673ab22091b6336ef89e4fd7540594593920a28a9bd2aa88363276b480537"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/register-form.tsx",
+      "sha256": "af02aa1121be4dee8b9002e53eef9e2b49f0969c8e7b74046588e77e3bd257a2"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/register-illustration.tsx",
+      "sha256": "323ab37d4217b723bd2aed16229956bd4fd4adeed4b6615d59ac554eb8af6c90"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/reset-password-form.tsx",
+      "sha256": "ef7b49d5faffa9adb84f6bae64372bd83c438902f534696c616dd43dd8eb91af"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/social-login.tsx",
+      "sha256": "32f24b3178c8f8097eb0735a1fc0c81cacba3635ae87c174505915633b71f745"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/username-input.tsx",
+      "sha256": "ccb3533f833ecca4658b1c0cf381b1a8b967e6bce792a6ae423bfe7e5b02136a"
+    },
+    {
+      "path": "apps/web/src/features/auth/components/verification-status.tsx",
+      "sha256": "2ab88d7d05d70ad6b305fb991d8e18cb2e50be3056542f238b704a402e89fe6f"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-auth.ts",
+      "sha256": "11b92c8690694c5edcae49b188229dee64d5a5a0ef073f08afa22ef437a1eb06"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-countdown.ts",
+      "sha256": "08fe161e9f128b60e1ef2f4f5695b41166358a6390a479a750670512bd852850"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-debounced-value.ts",
+      "sha256": "d97fc270ced44aa409f266e553066e39732dce7465c27733e07ae92e1ce2dd4f"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-google-login.ts",
+      "sha256": "8178df3d028bf5f71602375f6320f17041c997fef91b0a0378d7dc8cb9da38bf"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-login.ts",
+      "sha256": "09245106e3d71f0f28dc4690eaf39e1d2da650ff5e11589f5ba249e1cba70390"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-register.ts",
+      "sha256": "613603b68f8dfd02a890e7a90a9c6b010298dc43072762f128ec7dc8b28f89de"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-resend-verification.ts",
+      "sha256": "9607b2808ac0bf47641252246bdec315b68a21dc379ae490a57d348ab83c52a9"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-username-availability.ts",
+      "sha256": "ed37b842ee592fe1427091c5666295ea15fd490bd61ede38d49b76c4e17b383c"
+    },
+    {
+      "path": "apps/web/src/features/auth/hooks/use-verify-email.ts",
+      "sha256": "85cfdeaac854a0a5a49703e1a22603c8f78b22f913405f6516a9ddb06a778051"
+    },
+    {
+      "path": "apps/web/src/features/auth/lib/email-provider.ts",
+      "sha256": "df7711d64b82fc289304f96902d946c6c90905ee93796dd96e6d4e70c3fd66d5"
+    },
+    {
+      "path": "apps/web/src/features/auth/lib/password-strength.ts",
+      "sha256": "fe63ccff600dfd65653c1eae706a84f3859cabda4dda010ccabe7a6b55295f33"
+    },
+    {
+      "path": "apps/web/src/features/auth/lib/status-screens.ts",
+      "sha256": "1ad050106ad9a6abc7835a657ca8cd75f1ddd8f259fdacac5accc74b1c05b0aa"
+    },
+    {
+      "path": "apps/web/src/features/auth/lib/token.ts",
+      "sha256": "f95a1dfee784293386d99bc108f024ad2abb49b418d1c09e5a15c551f3592dcf"
+    },
+    {
+      "path": "apps/web/src/features/auth/schemas/forgot-password-schema.ts",
+      "sha256": "af110ae9f3ec8c5464e9ecb561fd01f6301a406b76b0461b7cf315b74ab2d6da"
+    },
+    {
+      "path": "apps/web/src/features/auth/schemas/login-schema.ts",
+      "sha256": "7835d3f92e4a670f7488fbae473d8c12a633c9c6fab636d6cad19c796f11dc22"
+    },
+    {
+      "path": "apps/web/src/features/auth/schemas/register-schema.ts",
+      "sha256": "8c4b0d669079785bd0ec304eb517bface2bb4813094e096c52e02a5f36c2c5f3"
+    },
+    {
+      "path": "apps/web/src/features/auth/schemas/reset-password-schema.ts",
+      "sha256": "afbb7eb3a57fae41bd0bae3f2385c0684dfa9f5d6b9d428e0fcac02b5d450e84"
+    },
+    {
+      "path": "apps/web/src/features/auth/services/auth-service.ts",
+      "sha256": "f971600d070832e32279763afe8eefdd7447cd3a6496c7747ca4e0d7b600ed09"
+    },
+    {
+      "path": "apps/web/src/features/auth/types/auth.ts",
+      "sha256": "87bfe6c7294e060a90b94e208a58866f10e31d706b9726dc788157b9ec6ef74e"
+    },
+    {
+      "path": "apps/web/src/features/auth/types/auth.types.ts",
+      "sha256": "b64f401976a93dd820e5dd6720e01c03759b9aabcba91d1b05d9455a6a2a6773"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/components/onboarding-flow.tsx",
+      "sha256": "c489582c22851f0257f6357ec66c4259157e573f6058a79ffb97e9ed07c462ce"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/components/option-card.tsx",
+      "sha256": "573a81ce98897cf5b3abf79c75adf8c44d6b8971b06cc59315b70060d64f82e5"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/constants.ts",
+      "sha256": "cb6d2e1477471d7f24fa9451c56f36e0213243c19b7df948378e016d039bd8fd"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/hooks/use-complete-onboarding.ts",
+      "sha256": "96f16adf3ecb09cfc1e182bbf0da3bb19a13977b4c1cfe7787c1ee6cdf651e1b"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/services/onboarding-service.ts",
+      "sha256": "28619ffd8380b21bdacf346ba118b10ebf4bb0d3d2288b5c9afd77c0fd1a98d7"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/types/onboarding.ts",
+      "sha256": "3dbc74e3016c81e69d1cd36c5c31d90df1ac734d08d97a6323e36e58762a5bcb"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/editor-panel/code-editor.tsx",
+      "sha256": "fe0df6f671cfd6a31240728bc5b594a160dc71cca1cb1ce8e3daec13110bc265"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/editor-panel/editor-panel.tsx",
+      "sha256": "f5ce1332bcbe90a097af91957fe784ddfd83eadb01790feb6edf456fdc2bb8d5"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/problem-panel/problem-header.tsx",
+      "sha256": "c712e808ba06acee930b0a5846f3021fbcf19fdfca6264534eb117a8936e0e50"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/problem-panel/problem-panel.tsx",
+      "sha256": "d50ee2699d41335c2789f90293c4a285fe20b6bac583bddb7393287c76bc6641"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/shared/panel-frame.tsx",
+      "sha256": "a9ffd05b5d2aa8a7091b33c17bf41bd9d0d59ade38e3e4c9620ddee741ed56b7"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/shared/workspace-icon-button.tsx",
+      "sha256": "9f0d70b06d7f1dc397d59edcab6636c7a919b0e4d775e8592435ff4cd156f631"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/shared/workspace-tooltip.tsx",
+      "sha256": "173472343fd39f02c687f70c7cb49f8e9ad46ab5fd7eb8dae5ee7b224ef4e3c8"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-detail-page.tsx",
+      "sha256": "2e6e30cc38ba67da91b0350526f7365227c7c3cc2f7ec77637ae3d387fb6d230"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-detail.tsx",
+      "sha256": "1d7230189da9589e24edcb47e6527b69ddd65f53316091edd689185dad792c64"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-history.tsx",
+      "sha256": "20587b06db4a95947ac0ed24cb4839b2d72b2ae6d27a4f8e807f63b71e317ed4"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-presentation.tsx",
+      "sha256": "b0bd4db961fc64fb99ccd906a8eeac239f7df46466a00d51107ff9ffecbc25b3"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-result.tsx",
+      "sha256": "4912c0873cedf17e7f70711a645516d81a6c8040c49d4670f166a209ba0f8b0e"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/submissions/submission-source.tsx",
+      "sha256": "c4f819993155a4ec1bf5c65037c9909f4fa7a8fca53ccfff94fbbed1c0df8284"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/testcase-panel/testcase-panel.tsx",
+      "sha256": "03964cb94be7534f9fcadc92ae60bd9f1a2661eb3f9acc600461dfb65d305183"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/layout-menu.tsx",
+      "sha256": "2aa1b54a63ba8810c336cb0a657694fd27ec7f9510957dfb4867594d7fd36c68"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/mobile-workspace.tsx",
+      "sha256": "8c28f17ffdfb661ff640942741106b6832968742bda3b3750ae2d507e42b4fac"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/resize-handle.tsx",
+      "sha256": "5470df0fe7181bd57a4369dbd5152e6a913568e107bde0c450708610b0bbd931"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/workspace-header.tsx",
+      "sha256": "bf5c9ff5804a244cc535971469231de6d045f54b46f78416b618d250cde639da"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/workspace-layout.tsx",
+      "sha256": "d478f2d3f69ce3108ca74820945daaff55dcff6062254e70372aca763604c8ec"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/workspace-shell.tsx",
+      "sha256": "2654c8226bd34200ab004487027f58f3ae3a6d5a36b29675ce9476412043ad0f"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/workspace-skeleton.tsx",
+      "sha256": "08bd788a01d55f8f2f29de520fd70138cc1c2dd43484fc700dbd655bb6863260"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/components/workspace/workspace-state-screen.tsx",
+      "sha256": "eb5b9cf0de5a867fc478f29905fbabcfd282daa0bca2d7ec2a025a41ffad70ac"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-fullscreen.tsx",
+      "sha256": "98f30d760efaa2b36387532ce60edf26753be2e9388f985ac1885f1dc81bd6c8"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-media-query.tsx",
+      "sha256": "8b1939c6d3cb805ee1e5938be9582d761ebb261b32c160618133e4bfa8e2ad3e"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-run-code.ts",
+      "sha256": "d6ec8d72c9c644d69438e8a99d37a46be0acf6198b2907f16004da542b0af360"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-submission-detail.ts",
+      "sha256": "cb7f5139dd7fcb857e0cb7fe5338393314665d95b30c3d74305ca6262bb8ddaa"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-submit-code.ts",
+      "sha256": "01bd5060a41a5ace4b7cdc2beeac38381d844d20ccd7b140a97de2b270f21d23"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-workspace-languages.ts",
+      "sha256": "f67bd7fad4cb8a30abe9ca2c54fcab45f7ec4f67f6b9f4c0f8c0cfe6d0b7802d"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-workspace-layout.tsx",
+      "sha256": "92f3ff8185da4ec267487320a0550ab2a693b58425a906d0a11d1100b4b013af"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/hooks/use-workspace-problem.tsx",
+      "sha256": "bf41da613418caeef2a1fe57b76d2251892dc87fa7f3de3fede3340a8500cc26"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/editor-language.ts",
+      "sha256": "1c28e199470a602467fa6b66232a904f66f80a7cec924af7c4a55aeb1940bd3c"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/layout-persistence.tsx",
+      "sha256": "fa859f2bb035340ddcc3d773b4284e524645700f3492562cb0aa078cc9c94844"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/monaco-loader.ts",
+      "sha256": "0d280af262aa1fda75f16533d7a94a44902e4550105a43f7ea657391365aa737"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/run-code-contract.ts",
+      "sha256": "29279439edd2a4915842b035ec1a2dfc254a56d423b40c59fba0a3838acbb600"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/run-code-session.ts",
+      "sha256": "8bb950c34a879ff4653bed0671191cc0e926a49ef633f7a125e61a2163ac45a3"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/submission-rate-limit.ts",
+      "sha256": "f663d172b53bd011e4546c501de849fa5eea1caf94a46b05fcda8e5aee249ba1"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/submission-session.ts",
+      "sha256": "85903ea75276793d0f5c553cee6a4caef8f9da382f43696b062edff955bfc06d"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/lib/workspace-config.tsx",
+      "sha256": "31c81c15acd14d44159711fbe87e30bc4452a4e74e3a9d898e0b4caf0f8b5e0c"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/services/execution-service.ts",
+      "sha256": "95cd567bb8ce0c9145999217ce048077d98a229f2ad1548240182c6519a94a63"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/services/submission-service.ts",
+      "sha256": "afaa101b68476a43e4818ea9ee34609ae21722f6f6d20496a78411b5542b7b55"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/services/workspace-language-service.ts",
+      "sha256": "03fb962f431ba4d52bd1d67b2089974a0ce13463dd141761b7f6f3b0da62bc9b"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/services/workspace-problem-service.ts",
+      "sha256": "4e76d718aee2e9eb225d4e9344ae4c106df48f74db3211fb3c74e22b36bce66d"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/stores/workspace-layout.store.tsx",
+      "sha256": "8e64d74dbbdbf1c0092b6a4327fc703526316a7c7a0c5a63f7396fc6282daccd"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/types/language.types.ts",
+      "sha256": "3318e3d2a1769d87ee4f5d1d2af8d1776c97cde91848966d429c33d7281806cc"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/types/submission.types.ts",
+      "sha256": "1356ff4c289317596bd872e2bc9b483945154dc6107bd397c0b46540997cde74"
+    },
+    {
+      "path": "apps/web/src/features/problem-workspace/types/workspace.types.ts",
+      "sha256": "1d56655c809866d566b2d1b093480fdefcc033e443b6ad1db80bc96ea9414f15"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/active-filters.tsx",
+      "sha256": "99817edf793f37333296f259a755a3344525370768b171bb6cc36f2620653e93"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/bookmark-button.tsx",
+      "sha256": "b95a149cb9efc7f36c7d9741af10b91bb116a55cc31e07e0928c456e83d373ae"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/daily-practice-section.tsx",
+      "sha256": "730a62b4faa7d23bdb22cc92d68ca1f2fbb83af5b8c2f7a7509d7d8a2f37f94d"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/difficulty-label.tsx",
+      "sha256": "d1542ad5a96674d330be839c671653d7547fbcb0dfae459e786629c0105337b0"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/filter-controls.tsx",
+      "sha256": "0be6d97439a81eb6dbc1881402f6681f527e3e9956d16d42faaaea5d4b5483b3"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/filter-option.tsx",
+      "sha256": "01e576a6ded426e75582f6c382290a9c59f8b3d2c7c87c4c9188721349a34878"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/practice-calendar.tsx",
+      "sha256": "138be78e130c10088246448b1c1ec70b41ed29d09402f928164ad1428e398bfe"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problem-filters.tsx",
+      "sha256": "2f919e76ac3fcfbe353d4813d46aa1422936e1e65370bbeeb59c1c865af872ca"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problem-promo-carousel.tsx",
+      "sha256": "36f9e36b2250ceeb5c8d67c531a466afecc2541c5e4c26a9a7b088a74e2b1611"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problem-row.tsx",
+      "sha256": "610c1bb5755cf7192b0ce816739c0e10674c1b7cf2470669b8fd322e106faa09"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problem-search.tsx",
+      "sha256": "86b8ebb34f03bf0b1aa84718ddf71a1a9251dc727d00051ca7eaffcfb8474eec"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problem-status.tsx",
+      "sha256": "e5aff96371b7ab85e9932b0265373b3b410d0ff51a1c9d130eaef3f8b7d06860"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-empty-state.tsx",
+      "sha256": "4823c8eaa2f77b241d5aa8dde85d830898cadd4be907df20a871ec6f15428203"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-error-state.tsx",
+      "sha256": "98401e9a88d40a3cf340e3dfcbb7c83c525edee73f4ff6c40a8dbbfcb68e4679"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-list-header.tsx",
+      "sha256": "a14092d92a757f9bd36c6719ce70ad0e550ad11ba3e088e523260465eb417e0d"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-page-header.tsx",
+      "sha256": "f9d01bb0e9a2503498ab1d9cba1afffa67af90882a0d5417c7a98c5d7e0ac781"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-page.tsx",
+      "sha256": "1ab40f8052f45cd396ded8f2f618b42ed2597770b37cf8ccf65bf236fb1de77a"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-pagination.tsx",
+      "sha256": "e3a5c78beb5eea754ce4b1586e53f43b9926f98fc0302ebf6034d4fd7dff75f7"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-skeleton.tsx",
+      "sha256": "983604df737a8d6441764ee4545c484133f2c881f31b9b27d3bf1a59a8e39a87"
+    },
+    {
+      "path": "apps/web/src/features/problems/components/problems-table.tsx",
+      "sha256": "80ab10a4d1ce1d9c38701ec91da2da9f6d63edcdb35c6da4025c4de43ce0ab1e"
+    },
+    {
+      "path": "apps/web/src/features/problems/constants.ts",
+      "sha256": "866ec0cc707491fe2af113743380e7363cd6f0b546a3b53e9ada05ed71706967"
+    },
+    {
+      "path": "apps/web/src/features/problems/data/mock-problems.ts",
+      "sha256": "897fe9546e0593847fb8ac75df3241e06a2de0d62c3998d71e8a43ca9694a03d"
+    },
+    {
+      "path": "apps/web/src/features/problems/hooks/use-problem-filters.ts",
+      "sha256": "93749448b7a4d433f56b77c300cffb4ec074da6b5ecfbcb495455482deaeaae3"
+    },
+    {
+      "path": "apps/web/src/features/problems/hooks/use-problems.ts",
+      "sha256": "720f65b14fde34608cac72d506af370608d016fd0f2a321760ba3c1cfcafa3c3"
+    },
+    {
+      "path": "apps/web/src/features/problems/services/problems-service.ts",
+      "sha256": "26b476cca4dc0b95c5b40c0d82cc74747959b942149064de93d9b0095b4c7296"
+    },
+    {
+      "path": "apps/web/src/features/problems/types/problem.types.ts",
+      "sha256": "1e83dc9dad4ef953118827d29837c8d63031410e37fa8ed72294aa2c85958337"
+    },
+    {
+      "path": "apps/web/src/features/problems/utils/problem-filters.ts",
+      "sha256": "302e8e74aab023f5a7d0f0f9fdf6c628f42db93bc1e53290c309bdb51f602b52"
+    },
+    {
+      "path": "apps/web/src/features/problems/utils/search-params.ts",
+      "sha256": "317dc7e31549062894f1aaffa31b16196759af6c6b0077cdb2a462070b4b17b9"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/coming-soon-overlay.tsx",
+      "sha256": "f8543ce83c7784dcb09dfc476a17973b6d74d6388f6d841230ad7b0242b5c630"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-achievements.tsx",
+      "sha256": "a7beb50b99af497a19f28c98ac79adb3a4b51cf25271e36b49d24ef48b4dea7f"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-activity-calendar.tsx",
+      "sha256": "b837d96ced44d6cf31ef94563ca572e7c5805dffb6c2fa247f1aa6b15bb7901b"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-activity.tsx",
+      "sha256": "6cea21bea54f84a0dbe824e22b2c1af6ba91d5ef80164b72489b32d5cf5d92e0"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-header.tsx",
+      "sha256": "427cc400508016521b3255dbd8da02e2a0ec1d27734f0d1b15c6a2157a439f80"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-heatmap.tsx",
+      "sha256": "149a110037eb86dc781088fa85b0bef8eb92bd0683d4811c4f8a31d4a389d3d6"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-overview.tsx",
+      "sha256": "4c701b2493b04ecf954d4546533dc02efe91550bdaa55e27caf0e7220fab3387"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-page.tsx",
+      "sha256": "90e99548ac1b344c34e6c42afc701bd4f9a77ef78a80264a43af8c9a60d6af7d"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-primitives.tsx",
+      "sha256": "55bbd03286b157f5c2d34243c9ea272719132870e410b710a60c6b50bc12dd23"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-progress.tsx",
+      "sha256": "73780f5c4078f2556ea291f46ca8a1ed357a497946c661298db899776281bad8"
+    },
+    {
+      "path": "apps/web/src/features/profile/components/profile-tabs.tsx",
+      "sha256": "92c60a8e6e24fb28f6b609c3c00bb71a6976751e53ecb13560c30d2acb514140"
+    },
+    {
+      "path": "apps/web/src/features/profile/data/profile-fixtures.ts",
+      "sha256": "ed2cccb1f8deaec5b1c8cee82654cf0a2e90d1c8fed153b3ccfd3cecea9769a3"
+    },
+    {
+      "path": "apps/web/src/features/profile/data/profile-illustration.types.ts",
+      "sha256": "782effaac1681395e1d0a211d89cb23b509aaae46897b3d403eac7f366163b1c"
+    },
+    {
+      "path": "apps/web/src/features/profile/hooks/use-profile.ts",
+      "sha256": "388b3f2d7786e4ac6ba19098b260742abb28d479ea904776a947986ce76c765a"
+    },
+    {
+      "path": "apps/web/src/features/profile/services/profile-cache.ts",
+      "sha256": "e0837342a36e30561de28e084343ee71b483c7d826ffe41e42eb8af215c04e1b"
+    },
+    {
+      "path": "apps/web/src/features/profile/services/profile.service.ts",
+      "sha256": "f1b780ab2e7467acbc1a59b55f00296b1066cd18150562bcfe7bfe16bb9914f3"
+    },
+    {
+      "path": "apps/web/src/features/profile/types/profile.types.ts",
+      "sha256": "41eed1987b89391352707ab1541bcb7ff483dfef7e6b342aa5ae6070638eee74"
+    },
+    {
+      "path": "apps/web/src/features/profile/utils/profile-edit.ts",
+      "sha256": "54caa5cd5d71d6cd8fdaa3079e63bce6359ffaaafc5f435e7b1daf8e0fe9a1be"
+    },
+    {
+      "path": "apps/web/src/features/profile/utils/profile-utils.ts",
+      "sha256": "84a0c9a878cd49fda37a9dbca44db0fce7d3b85278ead01fa1eee4bcf8b365b7"
+    },
+    {
+      "path": "apps/web/src/features/profile/utils/submission-pagination.ts",
+      "sha256": "31cd98bfe9416cd592149eba2082fabb9616045d85fe5961afa434bcfd8994d4"
+    },
+    {
+      "path": "apps/web/src/lib/api/api-error.ts",
+      "sha256": "e00fac2fc860246136208fa4fad25a997bce5168a4697127641a9475dbf923c4"
+    },
+    {
+      "path": "apps/web/src/lib/api/client.ts",
+      "sha256": "2fc7ea0571485acbf7e4ff4692a9ef36e66069104fa11fc0622a11b58f6ea878"
+    },
+    {
+      "path": "apps/web/src/lib/api/types.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/web/src/lib/not-integrated-error.ts",
+      "sha256": "4b84650471eadd95743c322e8741bb5ab39b2d1fbe29e5cf9c563402b2847204"
+    },
+    {
+      "path": "apps/web/src/lib/query-client.ts",
+      "sha256": "02f989b6de424e21fc2d33145303c5a75e48a311d7600520141ec8acc73d6f9d"
+    },
+    {
+      "path": "apps/web/src/lib/query-keys.ts",
+      "sha256": "96a2022481a345827aa5fd885f8d6e110fcc828af52494f31d4afcaa5845f8c3"
+    },
+    {
+      "path": "apps/web/src/lib/utils.ts",
+      "sha256": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27"
+    },
+    {
+      "path": "apps/web/src/providers/google-auth-provider.tsx",
+      "sha256": "4e3b0ab524608b0347bdc1aec93a13375150296b1ea09743a70e0a74a2994027"
+    },
+    {
+      "path": "apps/web/tailwind.config.ts",
+      "sha256": "d2fde11faa0b8ec1bef88e1ec39f34c94afcbc4e7f0d8c8efdb5e50b1fc4fb27"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "sha256": "443a2c8c8038c2df3b1dbacffc9d4e2057730c5f29884bc18a6326e449b3e83c"
+    },
+    {
+      "path": "apps/web/vercel.json",
+      "sha256": "55ec90f8dbcdc91b7803ea02a2e39de7f6752c2077ce2740a34e7aca49b2fe7d"
+    },
+    {
+      "path": "infrastructure/managed/api.env.example",
+      "sha256": "62649ce2d5302158c112bc4c48d0230eb225a287a751c831cc784aa82e4c69bb"
+    },
+    {
+      "path": "infrastructure/managed/BROWSING.md",
+      "sha256": "7d429b09f71a69fc8c24f88de366fb79b4d9c82cf2dfbaba4630e2e5f97bddd7"
+    },
+    {
+      "path": "infrastructure/managed/DEPENDENCIES.md",
+      "sha256": "fc2db1c71df690ee30037880a488b68702d8e9bf5d137ddb91c21c68f11072bb"
+    },
+    {
+      "path": "infrastructure/managed/neon-client.sh",
+      "sha256": "1a00fe2734d19777668a55a439ebd470734be159abf81aa882eec6400b1f7d35"
+    },
+    {
+      "path": "infrastructure/managed/neon-grants.sql",
+      "sha256": "d55f7877000127cfda3f34586f15212bc3f52e0acd3ede72ba4e48490aebea57"
+    },
+    {
+      "path": "infrastructure/managed/neon-owner.env.example",
+      "sha256": "99dfce5c691c359af9a4abbd738cd122151079e53cf95d3711f8d742163b12e0"
+    },
+    {
+      "path": "infrastructure/managed/railway.run-worker.json",
+      "sha256": "adba3b8cf628aacdf8ece5febee2cb184dada4e51016b911be0cffd6ce000fef"
+    },
+    {
+      "path": "infrastructure/managed/railway.submit-worker.json",
+      "sha256": "09bd88109dc356269911ac5e3ecc25ea1cb37271aa1ec5c06cbbba56ca447529"
+    },
+    {
+      "path": "infrastructure/managed/README.md",
+      "sha256": "97bb1d2a926512920ba754238e224b776e678ece20f6abf7e273b9fd8759add4"
+    },
+    {
+      "path": "infrastructure/managed/REDIS-TLS.md",
+      "sha256": "40782d468426d6fb1eeac25f392e40e4f3e3809ecf08b9c9fc311e92fa5b72cd"
+    },
+    {
+      "path": "infrastructure/managed/render.yaml",
+      "sha256": "f1b26c3b7ecf2125faf20224c7de7ba28737572b136aef2ecb8b164b33141705"
+    },
+    {
+      "path": "infrastructure/managed/vercel.json",
+      "sha256": "55ec90f8dbcdc91b7803ea02a2e39de7f6752c2077ce2740a34e7aca49b2fe7d"
+    },
+    {
+      "path": "infrastructure/managed/web.env.example",
+      "sha256": "bd0154d02dd20b31cbb9a02dc2d4f67e39c37e4eb31ba3c20c9197fe468384c3"
+    },
+    {
+      "path": "infrastructure/managed/workers.env.example",
+      "sha256": "3a73503a7c6ebfcdd10eb010286aa9c055bbd6da6c3f5f3125e9d7f5eba8b65c"
+    },
+    {
+      "path": "infrastructure/production/budget.example.json",
+      "sha256": "b3532a647f8588af9843e1624323a46d542baab624e6382d541f5c9cc793bb2f"
+    },
+    {
+      "path": "infrastructure/production/compose.yaml",
+      "sha256": "1e88d6a3e9702d858f107aec8a1414aaebc428a895a9fa19380db7bba9dcf677"
+    },
+    {
+      "path": "infrastructure/production/Dockerfile.api",
+      "sha256": "2d87cc8f68ccf3db1eac1f2e7eda5306505cc52839ffc950f61650cc82f23c76"
+    },
+    {
+      "path": "infrastructure/production/Dockerfile.web",
+      "sha256": "13d50eb91e697f17ba36975bd1a352c6bb98dae3cf190c928b5f2438225b31e2"
+    },
+    {
+      "path": "infrastructure/production/nginx.conf.template",
+      "sha256": "75a46cc1b38934c26d8ee8b2bd8fb6954504ef059de6460e51bc114ce8a249fd"
+    },
+    {
+      "path": "infrastructure/production/production.env.example",
+      "sha256": "fb46fe0527edda82b1b5e3c6451d61b7741c947d6470db9f34f9915fdbce52d5"
+    },
+    {
+      "path": "infrastructure/production/provider-relay.conf",
+      "sha256": "ae689d3f7223be7f3381aaed78dcb8c42d365b0ff6fb7efaf2f2cf3bac636c54"
+    },
+    {
+      "path": "infrastructure/production/README.md",
+      "sha256": "0ced5e84397e30173fec8b8007034701b41d056c09338a24f3e98663caa787e3"
+    },
+    {
+      "path": "infrastructure/production/redis-entrypoint.sh",
+      "sha256": "4dd171774140f02443769622b6e9b672051e605b0946b304ebad62ffb78daa6d"
+    },
+    {
+      "path": "package.json",
+      "sha256": "5a7cd12978c5e6208e66af019d080ac219291e2bc6e0f1d4835253b1b6d72379"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "d5a91f7df7b268d82784d45208e41d4e361616b856046818ffd207a2c5e246c0"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "f4e6b79e20641dcef4cad523c927f1f52378e235648a682f1856c82565f07b41"
+    },
+    {
+      "path": "scripts/production/entrypoint.mjs",
+      "sha256": "d2a2e032db72e18b2e481a1821e33769485b0241aa2a08439b50b0d2a688113d"
+    },
+    {
+      "path": "scripts/production/export.mjs",
+      "sha256": "dcf7d6bf27f9ff82e09b80445c88eb5ff0df5a666981de066a109c483fc7ad6c"
+    },
+    {
+      "path": "scripts/production/maintenance-neon.mjs",
+      "sha256": "c7e9ec993fe8adade548a915037c19af854d105672cbd24b14d4787e2cb410c5"
+    },
+    {
+      "path": "scripts/production/maintenance.mjs",
+      "sha256": "2f14954836cb81524207b1b9700be22861274166fee3340792cb56a6aa6185d1"
+    },
+    {
+      "path": "scripts/production/managed-web-check.mjs",
+      "sha256": "6873c683c4ecfd56491b1e463b56bcde0a2a00374f90b56f9e19f7f052b90114"
+    },
+    {
+      "path": "scripts/production/managed.mjs",
+      "sha256": "f84e76b130b229daf69e6d1a0ee6a3453de56dae1b98cc6107348d025ed09495"
+    },
+    {
+      "path": "scripts/production/preflight.mjs",
+      "sha256": "d87798f2749a8718637250edbd28a9cb68c860bfbd380eb0d6ae889a2ea43c38"
+    },
+    {
+      "path": "scripts/production/render.mjs",
+      "sha256": "a2aa90edfcf02d974d470ae85dce1e270adf7f595d9d99df70b4e74de3e894c3"
+    },
+    {
+      "path": "scripts/production/secrets.mjs",
+      "sha256": "15b48b27b963351b328fd5a6aa01115d55873cd4e47ef6d55cee9ed0c5f09b63"
+    },
+    {
+      "path": "scripts/production/seed.mjs",
+      "sha256": "a439856d65e5c5c6ff9c68a35fdee54d3ab6cf8fb1dd0fa58ecf1ef4f8693d57"
+    },
+    {
+      "path": "scripts/production/web-entrypoint.mjs",
+      "sha256": "7e1e8d669aa7be632108a23aff0cd94e8c957e82e46d784dc95f0f263253bc30"
+    }
+  ]
+}

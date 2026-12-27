@@ -1,0 +1,12 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "infrastructure/production/Dockerfile.api"
+  },
+  "deploy": {
+    "startCommand": "node ops/managed.mjs run-worker",
+    "numReplicas": 1,
+    "restartPolicyType": "NEVER"
+  }
+}

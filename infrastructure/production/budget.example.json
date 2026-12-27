@@ -1,0 +1,13 @@
+{
+  "maximumMonthlyInr": 1000,
+  "planningInrPerUsd": 100,
+  "taxMultiplier": 1.18,
+  "fixedAwsMonthlyUsd": null,
+  "oracleMonthlyInr": null,
+  "domainMonthlyInr": null,
+  "mailAndBackupsMonthlyInr": null,
+  "contingencyInr": 150,
+  "judge0HoursPerMonth": 2,
+  "judge0ComputeUsdPerHour": 0.1008,
+  "judge0Ipv4UsdPerHour": 0.005
+}

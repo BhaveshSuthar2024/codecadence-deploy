@@ -1,0 +1,24 @@
+# Deployment source only; never commit operational configuration or build output.
+node_modules/
+.next/
+.next-*/
+dist/
+dist-worker/
+.dev-runtime/
+.phase6d-local/
+.aws/
+**/private/
+**/runtime/
+**/backups/
+.env
+.env.*
+*.env
+*.env.*
+!*.env.example
+!.env.example
+*.pem
+*.key
+*.dump
+*.log
+*.tsbuildinfo
+infrastructure/docker/ec2-deploy/judge0.conf

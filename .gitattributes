@@ -1,0 +1,3 @@
+# POSIX deployment scripts must survive Windows checkouts without CRLF shebangs.
+/infrastructure/production/*.sh text eol=lf
+/infrastructure/managed/*.sh text eol=lf
