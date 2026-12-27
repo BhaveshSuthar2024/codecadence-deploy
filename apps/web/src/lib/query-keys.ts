@@ -3,6 +3,17 @@ export const queryKeys = {
     all: ["profiles"] as const,
     owners: ["profiles", "owner"] as const,
     owner: (userId: string) => ["profiles", "owner", userId] as const,
+    ownerSummary: (userId: string) =>
+      ["profiles", "owner", userId, "summary"] as const,
+    ownerActivity: (userId: string, from?: string, to?: string) =>
+      [
+        "profiles",
+        "owner",
+        userId,
+        "activity",
+        from ?? null,
+        to ?? null,
+      ] as const,
     ownerSubmissions: (userId: string, limit: number, cursor?: string) =>
       [
         "profiles",

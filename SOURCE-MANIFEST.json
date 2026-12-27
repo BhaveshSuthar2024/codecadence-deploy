@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "783fe557c45c32fc1ba2fcc167558fc03663300fb5e249e241758e6910d930f9",
+  "sha256": "8909cddfdbeaa36269fdf1b160f8e73ede54a97532cee26bbb441bf77c521b5b",
   "files": [
     {
       "path": ".dockerignore",
@@ -744,7 +744,7 @@
     },
     {
       "path": "apps/api/src/profiles/profile-api.service.ts",
-      "sha256": "ed1dfd6c295746ed561abd27f73bc8e7061346b12cf3c2a698552166ea76c08a"
+      "sha256": "7e610b9a5cb1d738a78587be5a5226f57119290aaa34f91bf787f79ab63b6eed"
     },
     {
       "path": "apps/api/src/profiles/profile-statistics.ts",
@@ -752,7 +752,7 @@
     },
     {
       "path": "apps/api/src/profiles/profiles.controller.ts",
-      "sha256": "837d2dec68b39a3337eba4d585a88f80f71d742c8f98f70bc575aae9b1d3ef3d"
+      "sha256": "69a82435cf8c23d4e0e49726a0e9342fd3aed5a435728177393f9f0bcca1cd07"
     },
     {
       "path": "apps/api/src/profiles/profiles.module.ts",
@@ -1492,7 +1492,7 @@
     },
     {
       "path": "apps/web/src/features/profile/components/profile-activity-calendar.tsx",
-      "sha256": "b837d96ced44d6cf31ef94563ca572e7c5805dffb6c2fa247f1aa6b15bb7901b"
+      "sha256": "5d51ef6e3124ea704b6f3e7353299ee3c69b0398d77b09ad71f570f86a7f9be0"
     },
     {
       "path": "apps/web/src/features/profile/components/profile-activity.tsx",
@@ -1508,11 +1508,11 @@
     },
     {
       "path": "apps/web/src/features/profile/components/profile-overview.tsx",
-      "sha256": "4c701b2493b04ecf954d4546533dc02efe91550bdaa55e27caf0e7220fab3387"
+      "sha256": "89e97bb9097e4e263d8510a0597474e1e849cc70bb9e519e4e913562102b5547"
     },
     {
       "path": "apps/web/src/features/profile/components/profile-page.tsx",
-      "sha256": "90e99548ac1b344c34e6c42afc701bd4f9a77ef78a80264a43af8c9a60d6af7d"
+      "sha256": "5fb4bf56ff15d9c91e87898bd217ba2104d2ce01ec4b0825c2da0a4e5c560002"
     },
     {
       "path": "apps/web/src/features/profile/components/profile-primitives.tsx",
@@ -1536,7 +1536,7 @@
     },
     {
       "path": "apps/web/src/features/profile/hooks/use-profile.ts",
-      "sha256": "388b3f2d7786e4ac6ba19098b260742abb28d479ea904776a947986ce76c765a"
+      "sha256": "001c393715e545ee1c48dbddbdb68d4947f1dfe78d7bf6813e4c877a72e90ffc"
     },
     {
       "path": "apps/web/src/features/profile/services/profile-cache.ts",
@@ -1544,7 +1544,7 @@
     },
     {
       "path": "apps/web/src/features/profile/services/profile.service.ts",
-      "sha256": "f1b780ab2e7467acbc1a59b55f00296b1066cd18150562bcfe7bfe16bb9914f3"
+      "sha256": "9bc22521ccc7c8e316cbf9a921bf1d167da13bd09d5eb496152d884fb2b9c1d2"
     },
     {
       "path": "apps/web/src/features/profile/types/profile.types.ts",
@@ -1584,7 +1584,7 @@
     },
     {
       "path": "apps/web/src/lib/query-keys.ts",
-      "sha256": "96a2022481a345827aa5fd885f8d6e110fcc828af52494f31d4afcaa5845f8c3"
+      "sha256": "71b31f57f7aa0fbff8a53ef88e32ff33d941e91595b5bb822e26daa0d9427ddd"
     },
     {
       "path": "apps/web/src/lib/utils.ts",
@@ -1716,7 +1716,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "9610216fa0032678872c0b8ec18041cb76fb9456692bda213ae5a6ae95597a07"
+      "sha256": "551468dde3a0995e329175c59f1e9436aaeac0ab11d52530e99fbc2335a16e9a"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",

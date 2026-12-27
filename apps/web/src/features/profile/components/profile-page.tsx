@@ -85,7 +85,7 @@ function ProfileContent({
   ownerProfile?: UserProfile;
   userId?: string;
 }) {
-  const query = useProfileSummary(username);
+  const query = useProfileSummary(username, userId);
   if (query.isError)
     return (
       <ProfileRequestError
@@ -112,7 +112,11 @@ function ProfileContent({
       />
       <ProfileTabs basePath={basePath} activeTab={activeTab} />
       {activeTab === "overview" && (
-        <ProfileOverview summary={summary} basePath={basePath} />
+        <ProfileOverview
+          summary={summary}
+          basePath={basePath}
+          ownerUserId={userId}
+        />
       )}
       {activeTab === "progress" && (
         <ProfileProgress statistics={summary.statistics} />

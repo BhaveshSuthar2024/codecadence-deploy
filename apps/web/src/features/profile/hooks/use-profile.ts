@@ -4,6 +4,8 @@ import { ApiError } from "@/lib/api/api-error";
 import { queryKeys } from "@/lib/query-keys";
 import {
   getOwnerProfile,
+  getOwnerProfileSummary,
+  getOwnerProfileActivity,
   getProfileActivity,
   getProfileSubmissions,
   getProfileSummary,
@@ -24,19 +26,33 @@ export function useOwnerProfile(userId: string | undefined) {
     retry: profileRetry,
   });
 }
-export function useProfileSummary(username: string) {
+export function useProfileSummary(username: string, ownerUserId?: string) {
   return useQuery({
-    queryKey: queryKeys.profiles.summary(username),
-    queryFn: ({ signal }) => getProfileSummary(username, signal),
+    queryKey: ownerUserId
+      ? queryKeys.profiles.ownerSummary(ownerUserId)
+      : queryKeys.profiles.summary(username),
+    queryFn: ({ signal }) =>
+      ownerUserId
+        ? getOwnerProfileSummary(signal)
+        : getProfileSummary(username, signal),
     enabled: !!username,
     staleTime: 30000,
     retry: profileRetry,
   });
 }
-export function useProfileActivity(username: string, range: ActivityRange) {
+export function useProfileActivity(
+  username: string,
+  range: ActivityRange,
+  ownerUserId?: string,
+) {
   return useQuery({
-    queryKey: queryKeys.profiles.activity(username, range.from, range.to),
-    queryFn: ({ signal }) => getProfileActivity(username, range, signal),
+    queryKey: ownerUserId
+      ? queryKeys.profiles.ownerActivity(ownerUserId, range.from, range.to)
+      : queryKeys.profiles.activity(username, range.from, range.to),
+    queryFn: ({ signal }) =>
+      ownerUserId
+        ? getOwnerProfileActivity(range, signal)
+        : getProfileActivity(username, range, signal),
     staleTime: 30000,
     retry: profileRetry,
   });

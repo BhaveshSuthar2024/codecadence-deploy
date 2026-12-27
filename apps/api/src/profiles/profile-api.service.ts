@@ -206,9 +206,20 @@ export class ProfileApiService {
     });
   }
 
-  async summary(username: string): Promise<ProfileSummaryDto> {
+  summary(username: string): Promise<ProfileSummaryDto> {
+    return this.summaryFor(username, false);
+  }
+
+  ownerSummary(userId: string): Promise<ProfileSummaryDto> {
+    return this.summaryFor(userId, true);
+  }
+
+  private async summaryFor(
+    value: string,
+    owner: boolean,
+  ): Promise<ProfileSummaryDto> {
     return this.read(async (manager, asOf) => {
-      const profile = await this.find(manager, username);
+      const profile = await this.find(manager, value, owner);
       const timezone = await this.timezone(manager, profile.timezone);
       const params = [profile.user_id, asOf];
       const [counts]: { eligible: number; accepted: number }[] =
@@ -278,12 +289,27 @@ export class ProfileApiService {
     });
   }
 
-  async activity(
+  activity(
     username: string,
     query: ProfileActivityQueryDto,
   ): Promise<ProfileActivityDto> {
+    return this.activityFor(username, query, false);
+  }
+
+  ownerActivity(
+    userId: string,
+    query: ProfileActivityQueryDto,
+  ): Promise<ProfileActivityDto> {
+    return this.activityFor(userId, query, true);
+  }
+
+  private async activityFor(
+    value: string,
+    query: ProfileActivityQueryDto,
+    owner: boolean,
+  ): Promise<ProfileActivityDto> {
     return this.read(async (manager, asOf) => {
-      const profile = await this.find(manager, username);
+      const profile = await this.find(manager, value, owner);
       const timezone = await this.timezone(manager, profile.timezone);
       const { start, end } = activityRange(
         await this.today(manager, asOf, timezone),

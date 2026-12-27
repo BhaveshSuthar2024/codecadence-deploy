@@ -58,6 +58,23 @@ export class ProfilesController {
     return this.profiles.update(user.id, dto);
   }
 
+  @Get('me/summary')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(SessionAuthGuard, OnboardingCompleteGuard)
+  ownerSummary(@CurrentUser() user: AuthenticatedUser) {
+    return this.profiles.ownerSummary(user.id);
+  }
+
+  @Get('me/activity')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(SessionAuthGuard, OnboardingCompleteGuard)
+  ownerActivity(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: ProfileActivityQueryDto,
+  ) {
+    return this.profiles.ownerActivity(user.id, query);
+  }
+
   @Get('me/submissions')
   @Header('Cache-Control', 'private, no-store')
   @UseGuards(SessionAuthGuard, OnboardingCompleteGuard)

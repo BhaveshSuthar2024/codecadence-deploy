@@ -9,9 +9,11 @@ import { ProfilePanel, ProfileRequestError } from "./profile-primitives";
 export function ProfileActivityCalendar({
   username,
   summary,
+  ownerUserId,
 }: {
   username: string;
   summary: ProfileSummary;
+  ownerUserId?: string;
 }) {
   const [period, setPeriod] = useState<HeatmapPeriod>("current");
   const year = Number(
@@ -23,6 +25,7 @@ export function ProfileActivityCalendar({
   const query = useProfileActivity(
     username,
     activityCalendarRange(period, summary.asOf, summary.activityTimezone),
+    ownerUserId,
   );
   if (query.isError)
     return (

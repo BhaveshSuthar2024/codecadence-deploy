@@ -97,9 +97,11 @@ function Card({
 export function ProfileOverview({
   basePath,
   summary,
+  ownerUserId,
 }: {
   basePath: string;
   summary: ProfileSummary;
+  ownerUserId?: string;
 }) {
   const artwork = UNAVAILABLE_ARTWORK;
   return (
@@ -116,6 +118,7 @@ export function ProfileOverview({
       <ProfileActivityCalendar
         username={summary.profile.username}
         summary={summary}
+        ownerUserId={ownerUserId}
       />
       <div className="grid min-w-0 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">

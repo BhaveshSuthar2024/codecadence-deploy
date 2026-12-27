@@ -19,6 +19,24 @@ export function updateProfile(patch: ProfilePatch, signal?: AbortSignal) {
   });
 }
 const path = (username: string) => `/profiles/${encodeURIComponent(username)}`;
+export function getOwnerProfileSummary(signal?: AbortSignal) {
+  return apiRequest<ProfileSummary>("/profiles/me/summary", {
+    signal,
+    cache: "no-store",
+  });
+}
+export function getOwnerProfileActivity(
+  range: ActivityRange = {},
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams();
+  if (range.from) params.set("from", range.from);
+  if (range.to) params.set("to", range.to);
+  return apiRequest<ProfileActivityResponse>(
+    `/profiles/me/activity${params.size ? `?${params}` : ""}`,
+    { signal, cache: "no-store" },
+  );
+}
 export function getProfileSummary(username: string, signal?: AbortSignal) {
   return apiRequest<ProfileSummary>(path(username), {
     signal,
