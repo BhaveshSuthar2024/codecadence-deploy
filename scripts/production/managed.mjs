@@ -3,13 +3,37 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+class ManagedLaunchError extends Error {
+  constructor(code, variables, message) {
+    super(message);
+    this.code = code;
+    this.variables = Object.freeze(variables);
+  }
+}
+
+export function managedFailureDiagnostic(error) {
+  return error instanceof ManagedLaunchError
+    ? { code: error.code, variables: error.variables }
+    : { code: "MANAGED_LAUNCH_INTERNAL_ERROR", variables: [] };
+}
+
 export function managedLaunch(role, env) {
   if (role !== "api")
-    throw Error(
+    throw new ManagedLaunchError(
+      "MANAGED_ROLE_BLOCKED",
+      [],
       "Managed judging workers are blocked pending Redis and runtime authorization verification.",
     );
-  if (env.NODE_ENV !== "production" || env.RUNTIME_PROFILE !== "DISABLED")
-    throw Error(
+  if (env.NODE_ENV !== "production")
+    throw new ManagedLaunchError(
+      "MANAGED_NODE_ENV_INVALID",
+      ["NODE_ENV"],
+      "Managed preparation supports only the disabled production profile.",
+    );
+  if (env.RUNTIME_PROFILE !== "DISABLED")
+    throw new ManagedLaunchError(
+      "MANAGED_RUNTIME_PROFILE_INVALID",
+      ["RUNTIME_PROFILE"],
       "Managed preparation supports only the disabled production profile.",
     );
   const flags = [
@@ -24,25 +48,67 @@ export function managedLaunch(role, env) {
     "EXECUTION_PROTECTED_INTEGRATION_ENABLED",
     "EXECUTION_PROTECTED_ENQUEUE_ENABLED",
   ];
-  if (
-    flags.some(
-      (key) =>
-        env[key] !== undefined && env[key] !== "" && env[key] !== "false",
-    )
-  )
-    throw Error("Managed preparation cannot enable execution or recovery.");
-  if (
-    env.DB_TLS_MODE !== "VERIFY_FULL" ||
-    !/^[a-z0-9.-]+\.neon\.tech$/.test(env.DB_HOST ?? "") ||
-    !env.DB_PASSWORD ||
-    env.DB_PASSWORD === "REPLACE_IN_DASHBOARD"
-  )
-    throw Error("Managed API requires authenticated Neon with verified TLS.");
-  if (env.NODE_TLS_REJECT_UNAUTHORIZED === "0" || env.APPLICATION_ENV_FILE)
-    throw Error("Unsafe environment loading or TLS override rejected.");
-  const origin = new URL(env.FRONTEND_URL);
+  const invalidFlags = flags.filter(
+    (key) => env[key] !== undefined && env[key] !== "" && env[key] !== "false",
+  );
+  if (invalidFlags.length)
+    throw new ManagedLaunchError(
+      "MANAGED_EXECUTION_FLAG_INVALID",
+      invalidFlags,
+      "Managed preparation cannot enable execution or recovery.",
+    );
+  for (const [invalid, code, variable] of [
+    [
+      env.DB_TLS_MODE !== "VERIFY_FULL",
+      "MANAGED_DB_TLS_MODE_INVALID",
+      "DB_TLS_MODE",
+    ],
+    [
+      !/^[a-z0-9.-]+\.neon\.tech$/.test(env.DB_HOST ?? ""),
+      "MANAGED_DB_HOST_INVALID",
+      "DB_HOST",
+    ],
+    [!env.DB_PASSWORD, "MANAGED_DB_PASSWORD_MISSING", "DB_PASSWORD"],
+    [
+      env.DB_PASSWORD === "REPLACE_IN_DASHBOARD",
+      "MANAGED_DB_PASSWORD_PLACEHOLDER",
+      "DB_PASSWORD",
+    ],
+  ])
+    if (invalid)
+      throw new ManagedLaunchError(
+        code,
+        [variable],
+        "Managed API requires authenticated Neon with verified TLS.",
+      );
+  if (env.NODE_TLS_REJECT_UNAUTHORIZED === "0")
+    throw new ManagedLaunchError(
+      "MANAGED_TLS_OVERRIDE_FORBIDDEN",
+      ["NODE_TLS_REJECT_UNAUTHORIZED"],
+      "Unsafe environment loading or TLS override rejected.",
+    );
+  if (env.APPLICATION_ENV_FILE)
+    throw new ManagedLaunchError(
+      "MANAGED_ENV_FILE_FORBIDDEN",
+      ["APPLICATION_ENV_FILE"],
+      "Unsafe environment loading or TLS override rejected.",
+    );
+  let origin;
+  try {
+    origin = new URL(env.FRONTEND_URL);
+  } catch {
+    throw new ManagedLaunchError(
+      "MANAGED_FRONTEND_URL_INVALID",
+      ["FRONTEND_URL"],
+      "An exact trusted HTTPS frontend origin is required.",
+    );
+  }
   if (origin.protocol !== "https:" || origin.origin !== env.FRONTEND_URL)
-    throw Error("An exact trusted HTTPS frontend origin is required.");
+    throw new ManagedLaunchError(
+      "MANAGED_FRONTEND_URL_INVALID",
+      ["FRONTEND_URL"],
+      "An exact trusted HTTPS frontend origin is required.",
+    );
   return ["dist/src/main.js"];
 }
 
@@ -51,7 +117,12 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   try {
-    if (process.argv.length !== 3) throw Error();
+    if (process.argv.length !== 3)
+      throw new ManagedLaunchError(
+        "MANAGED_ARGUMENTS_INVALID",
+        [],
+        "Exactly one managed application role is required.",
+      );
     const args = managedLaunch(process.argv[2], process.env);
     const child = spawn(process.execPath, args, {
       env: process.env,
@@ -66,9 +137,10 @@ if (
     child.once("exit", (code, signal) => {
       process.exitCode = code ?? (signal ? 1 : 0);
     });
-  } catch {
+  } catch (error) {
+    const diagnostic = managedFailureDiagnostic(error);
     console.error(
-      "Managed launch blocked; review the managed deployment compatibility report.",
+      `Managed launch blocked; code=${diagnostic.code}; variables=${diagnostic.variables.join(",") || "none"}. Configuration values withheld.`,
     );
     process.exitCode = 1;
   }

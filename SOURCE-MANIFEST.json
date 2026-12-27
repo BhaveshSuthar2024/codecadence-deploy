@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "77d1adc75f2d691f92c558f9216634a5be42122eea66d8b371840a3488b64e94",
+  "sha256": "ba4b1e0ec8287fd87196eec36a1b263eb6ee47b053473d593546de82d0c65539",
   "files": [
     {
       "path": ".dockerignore",
@@ -1732,7 +1732,7 @@
     },
     {
       "path": "scripts/production/managed.mjs",
-      "sha256": "f84e76b130b229daf69e6d1a0ee6a3453de56dae1b98cc6107348d025ed09495"
+      "sha256": "817ce95ae319253cb2337adc05c2cea15436d8369b52c52e5a900c505147e915"
     },
     {
       "path": "scripts/production/preflight.mjs",
