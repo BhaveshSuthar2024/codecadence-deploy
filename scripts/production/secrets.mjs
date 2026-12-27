@@ -5,6 +5,7 @@ const keys = [
   "EXECUTION_REDIS_PASSWORD",
   "JUDGE0_AUTH_TOKEN",
   "MAIL_PASSWORD",
+  "BREVO_API_KEY",
 ];
 export async function secretEnvironment(input, reader = readFile) {
   const environment = { ...input };

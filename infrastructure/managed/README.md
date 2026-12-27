@@ -56,7 +56,7 @@ Remaining applicable critical/high findings are zero. The dependency gate is
 **GO for browsing only**, not worker activation or future schema/scheduler modes.
 No advisory ignores, severity filters or unrelated major upgrades were used.
 
-Hosted Neon permissions/migrations, SMTP delivery, Google account settings and
+Hosted Neon permissions/migrations, transactional email delivery, Google account settings and
 live Vercel/Render smoke tests are pending the operator's account values and
 separately approved deployment. No live managed service or AWS was contacted.
 No repository history was published, and historical credential revocation is

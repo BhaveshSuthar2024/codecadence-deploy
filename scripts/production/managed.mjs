@@ -109,6 +109,54 @@ export function managedLaunch(role, env) {
       ["FRONTEND_URL"],
       "An exact trusted HTTPS frontend origin is required.",
     );
+  if (!["smtp", "brevo"].includes(env.MAIL_TRANSPORT))
+    throw new ManagedLaunchError(
+      "MANAGED_MAIL_TRANSPORT_INVALID",
+      ["MAIL_TRANSPORT"],
+      "Select an explicit supported mail transport.",
+    );
+  if (!env.MAIL_FROM || /[\r\n\0]/.test(env.MAIL_FROM))
+    throw new ManagedLaunchError(
+      "MANAGED_MAIL_FROM_INVALID",
+      ["MAIL_FROM"],
+      "Configure one approved sender privately.",
+    );
+  if (env.MAIL_TRANSPORT === "brevo") {
+    if (
+      !/^([^<>\r\n]+\s*<)?[^<>\s@,;]+@[^<>\s@,;]+\.[^<>\s@,;]+>?$/.test(
+        env.MAIL_FROM,
+      )
+    )
+      throw new ManagedLaunchError(
+        "MANAGED_MAIL_FROM_INVALID",
+        ["MAIL_FROM"],
+        "Configure one approved sender privately.",
+      );
+    if (
+      !env.BREVO_API_KEY ||
+      !env.BREVO_API_KEY.trim() ||
+      /[\r\n\0]/.test(env.BREVO_API_KEY) ||
+      /REPLACE|PLACEHOLDER|^<.*>$/.test(env.BREVO_API_KEY)
+    )
+      throw new ManagedLaunchError(
+        "MANAGED_BREVO_KEY_INVALID",
+        ["BREVO_API_KEY"],
+        "Configure the Brevo API credential privately.",
+      );
+  } else {
+    const missing = ["MAIL_HOST", "MAIL_USER", "MAIL_PASSWORD"].filter(
+      (key) => !env[key],
+    );
+    const port = Number(env.MAIL_PORT);
+    if (!Number.isInteger(port) || port < 1 || port > 65535)
+      missing.push("MAIL_PORT");
+    if (missing.length)
+      throw new ManagedLaunchError(
+        "MANAGED_SMTP_CONFIGURATION_INVALID",
+        missing,
+        "SMTP settings are required only for SMTP transport.",
+      );
+  }
   return ["dist/src/main.js"];
 }
 

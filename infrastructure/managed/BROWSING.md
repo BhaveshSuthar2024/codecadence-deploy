@@ -33,12 +33,17 @@ does not certify unrelated future features, libraries or provider execution.
    stable Vercel origin added to Authorized JavaScript Origins. This application
    exchanges frontend ID tokens: do not invent an OAuth callback route. Configure
    consent/testing/publication and authorized users in Google Console.
-5. SMTP host, username/password, permitted sender and **STARTTLS port 2525**.
-   Render Free blocks 25/465/587. A provider supporting a verified individual
-   sender may avoid buying a mail domain; others require an owned domain and
-   SPF/DKIM DNS. A paid domain is not required for the website's session/CSRF
-   design. Public verification/reset email delivery still requires a usable
-   verified sender/provider plan; do not disable verification if mail is absent.
+5. Brevo transactional-email API key and an approved sender. Set
+   `MAIL_TRANSPORT=brevo`, `BREVO_API_KEY=<SECRET>` and
+   `MAIL_FROM=CodeCadence <YOUR-VERIFIED-SENDER@gmail.com>` in Render. Verify the
+   exact sender in Brevo and confirm transactional sending is enabled for your
+   account; an arbitrary Gmail address is not automatically authorized. The key
+   is a Brevo API key, not an SMTP key or Gmail password. No SMTP settings are
+   required for Brevo. A paid website domain is not required by cookie/CSRF
+   design; provider verification, deliverability and sending allowances remain
+   account-specific. Do not disable email verification if mail is unavailable.
+6. `TERMS_VERSION` and `PRIVACY_VERSION`: stable identifiers for your published
+   policy revisions. These are required by registration and Google onboarding.
 
 Free account quotas, SMTP limits and Neon backup/PITR retention are account
 values to confirm privately, not guaranteed free production entitlements.
@@ -197,7 +202,7 @@ it with a legacy queue entry point. Render sets PORT; production binds 0.0.0.0.
 
 Enter `api.env.example` values in the dashboard: production, DISABLED, verified
 Neon TLS with cc_app credentials, exact stable Vercel FRONTEND_URL, Google ID,
-SMTP credentials/from. All execution flags stay false. **Do not supply Redis or
+Brevo API key/verified sender and policy versions. All execution flags stay false. **Do not supply Redis or
 Judge0 variables, owner credentials, runtime manifests or AWS keys.** No shell,
 pre-deploy migration or bootstrap seed is required on the free service.
 
@@ -205,6 +210,35 @@ Free services sleep after 15 minutes and can cold-start for about a minute.
 Warm the API with an ordinary browser/read-only request when testing auth;
 never auto-retry authentication or execution POSTs to conceal a cold start.
 Public browsing does not imply continuous availability or an SLA.
+
+### Mail transport and failure behavior
+
+The API sends the existing verification/reset subject, text and HTML through
+`POST https://api.brevo.com/v3/smtp/email` with the `api-key` header. The endpoint
+is fixed; redirects are rejected. Each send has a 10-second timeout and is
+attempted once. HTTP 201 confirms provider acceptance, not inbox delivery.
+Response bodies, keys, tokens and message bodies are never logged. Safe failure
+codes distinguish rejection, timeout and uncertain outcomes. Timeouts, network
+errors and 5xx responses can mean a message was accepted: do not blindly retry
+the POST. Check Brevo's private transactional logs; a user can explicitly request
+a resend/reset using the existing flows. Delivery failure does not undo a
+committed account or token, and existing generic anti-enumeration responses,
+24-hour verification and 30-minute reset expiry are unchanged.
+
+For local development, select `MAIL_TRANSPORT=smtp` and supply `MAIL_HOST`,
+`MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD` and `MAIL_FROM`. Existing local setups
+without the selector retain SMTP as the compatibility default; managed Render
+startup requires an explicit selector. Production SMTP retains TLS enforcement.
+If choosing SMTP on Render Free, use a provider supporting STARTTLS 2525 because
+the runbook's SMTP restrictions still apply; SMTP is not used by the Brevo path.
+
+Render changes: add `MAIL_TRANSPORT=brevo`, secret `BREVO_API_KEY`, approved
+`MAIL_FROM`, and published `TERMS_VERSION`/`PRIVACY_VERSION`; SMTP variables can
+be removed for this transport. Keep the existing frontend origin, Neon TLS and
+all execution-off settings. Redeploy **Render only** for this mail change;
+Vercel needs no Brevo key or new variable. Never put the key in `NEXT_PUBLIC_*`.
+
+API contract: [Brevo transactional email](https://developers.brevo.com/reference/send-transac-email).
 
 ## 4. Vercel settings
 
@@ -232,7 +266,7 @@ Set-Cookie Secure/HttpOnly/host-only/Lax, no response caching across two account
 same-origin request headers, rejected missing/foreign Origin and cross-site
 mutations. Submit and Run must return 503 (not quota exhaustion) and leave quota
 rows, attempts, outbox and submissions unchanged. Check email verification and
-reset delivery with real sender credentials. These account-specific hosted
+reset delivery with the approved Brevo sender and private API key. These account-specific hosted
 checks cannot be claimed complete from a local fixture.
 
 Rollback: keep all execution flags false, suspend Render/public promotion if

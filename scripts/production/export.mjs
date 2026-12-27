@@ -38,7 +38,7 @@ export function assertExportContent(path, bytes, known = []) {
   const text = bytes.toString("utf8");
   if (
     known.some((value) => value && bytes.includes(Buffer.from(value))) ||
-    /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(
+    /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b|\bxkeysib-[A-Za-z0-9_-]{20,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(
       text,
     )
   )
@@ -69,7 +69,7 @@ export async function exportSource(root, destination) {
         parseEnv(await readFile(join(root, file), "utf8")),
       ))
         if (
-          /PASSWORD|AUTHN_TOKEN|JUDGE0_AUTH_TOKEN|SECRET_ACCESS_KEY/.test(
+          /PASSWORD|AUTHN_TOKEN|JUDGE0_AUTH_TOKEN|SECRET_ACCESS_KEY|BREVO_API_KEY/.test(
             key,
           ) &&
           value
@@ -94,6 +94,7 @@ export async function exportSource(root, destination) {
     ".dockerignore",
     "apps/web/next.config.ts",
     "apps/api/src/mail/mail.service.ts",
+    "apps/api/src/auth/auth.service.ts",
     "apps/api/src/profiles/profiles.controller.ts",
     "apps/api/src/profiles/profile-api.service.ts",
     "apps/web/src/features/profile/services/profile.service.ts",

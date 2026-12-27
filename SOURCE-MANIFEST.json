@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "8909cddfdbeaa36269fdf1b160f8e73ede54a97532cee26bbb441bf77c521b5b",
+  "sha256": "dfec023d02f7acc8fe1a4326759e29f2fa6402630044210d1a39be07e63c907d",
   "files": [
     {
       "path": ".dockerignore",
@@ -128,7 +128,7 @@
     },
     {
       "path": "apps/api/src/auth/auth.service.ts",
-      "sha256": "27b976a13b31e4466f9d12a39508ab495d9c93a7b32437bbe65f6a4ca346361c"
+      "sha256": "b8cfe6be0191760fe5ee8ae07a9ce93c68fdc0f38c7097d09131b8af2dc97a4c"
     },
     {
       "path": "apps/api/src/auth/decorators/current-user.decorator.ts",
@@ -644,7 +644,7 @@
     },
     {
       "path": "apps/api/src/mail/mail.service.ts",
-      "sha256": "dd8b86eb3703cebe73a195d83481d9e6c8b3b98bd28da7cf45b9604d707ce344"
+      "sha256": "0da79f24e5f98d84bfcddab03c4c2732f1195ada21ff6354f0447bd7f47eccd4"
     },
     {
       "path": "apps/api/src/main.ts",
@@ -1608,11 +1608,11 @@
     },
     {
       "path": "infrastructure/managed/api.env.example",
-      "sha256": "62649ce2d5302158c112bc4c48d0230eb225a287a751c831cc784aa82e4c69bb"
+      "sha256": "f37c767da824b77c48d4f26d09f34e5221aa3611a3b7f791be2cf89568de809e"
     },
     {
       "path": "infrastructure/managed/BROWSING.md",
-      "sha256": "7d429b09f71a69fc8c24f88de366fb79b4d9c82cf2dfbaba4630e2e5f97bddd7"
+      "sha256": "acbd3ce347bf3002284f7fda073c7556daf9257cfcb5c1d10baede0038207710"
     },
     {
       "path": "infrastructure/managed/DEPENDENCIES.md",
@@ -1640,7 +1640,7 @@
     },
     {
       "path": "infrastructure/managed/README.md",
-      "sha256": "97bb1d2a926512920ba754238e224b776e678ece20f6abf7e273b9fd8759add4"
+      "sha256": "7921e7bb18a007ed75d211c44697612f4816f3b25d2a829496f4f612b9364a40"
     },
     {
       "path": "infrastructure/managed/REDIS-TLS.md",
@@ -1648,7 +1648,7 @@
     },
     {
       "path": "infrastructure/managed/render.yaml",
-      "sha256": "f1b26c3b7ecf2125faf20224c7de7ba28737572b136aef2ecb8b164b33141705"
+      "sha256": "456dfa6ca150235adf40a1175002902911ad1eeaa45cd15f0eb79b0a7707168c"
     },
     {
       "path": "infrastructure/managed/vercel.json",
@@ -1716,7 +1716,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "551468dde3a0995e329175c59f1e9436aaeac0ab11d52530e99fbc2335a16e9a"
+      "sha256": "2c834b082fb0eec14bc69af45eb35e03a4e8a99a4afb0e9af63a1f78fd849fac"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",
@@ -1732,7 +1732,7 @@
     },
     {
       "path": "scripts/production/managed.mjs",
-      "sha256": "817ce95ae319253cb2337adc05c2cea15436d8369b52c52e5a900c505147e915"
+      "sha256": "3ead76435ab225ab8bd8f34d4fcf85e3b8ac89823c1c2da615e91a3fa85e67e3"
     },
     {
       "path": "scripts/production/preflight.mjs",
@@ -1744,7 +1744,7 @@
     },
     {
       "path": "scripts/production/secrets.mjs",
-      "sha256": "15b48b27b963351b328fd5a6aa01115d55873cd4e47ef6d55cee9ed0c5f09b63"
+      "sha256": "aaaed35fcf8fc0fa46a33009540ba7e830d474fecf4bdde968ab103d04f23616"
     },
     {
       "path": "scripts/production/seed.mjs",

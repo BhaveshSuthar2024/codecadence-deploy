@@ -28,15 +28,15 @@ services:
         sync: false
       - key: DB_NAME
         sync: false
-      - key: MAIL_HOST
-        sync: false
-      - key: MAIL_PORT
-        value: "2525"
-      - key: MAIL_USER
-        sync: false
-      - key: MAIL_PASSWORD
+      - key: MAIL_TRANSPORT
+        value: brevo
+      - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM
         sync: false
       - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: TERMS_VERSION
+        sync: false
+      - key: PRIVACY_VERSION
         sync: false

@@ -17,7 +17,7 @@ import { PasswordService } from '../credentials/password.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { AuthTokenType } from '../tokens/entities/auth-token.entity.js';
 import { AuditService } from '../audit/audit.service.js';
-import { MailService } from '../mail/mail.service.js';
+import { MailService, mailFailureCode } from '../mail/mail.service.js';
 import { VerifyEmailDto } from './dto/verify-email.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResendVerificationDto } from './dto/resend-verification.dto.js';
@@ -137,8 +137,7 @@ export class AuthService {
       await this.mailService.sendVerificationEmail(email, rawToken);
     } catch (error) {
       this.logger.error(
-        `Verification email delivery failed for user ${user.id}`,
-        error instanceof Error ? error.stack : String(error),
+        `Verification email delivery failed; code=${mailFailureCode(error)}`,
       );
     }
 
@@ -235,8 +234,7 @@ export class AuthService {
         );
       } catch (error) {
         this.logger.error(
-          `Verification email delivery failed for user ${result.userId}`,
-          error instanceof Error ? error.stack : String(error),
+          `Verification email delivery failed; code=${mailFailureCode(error)}`,
         );
       }
     }
@@ -381,9 +379,7 @@ export class AuthService {
             avatarUrl: user.profile?.avatar_url ?? null,
             bio: user.profile?.bio ?? null,
           };
-          onboardingCompleted = Boolean(
-            user.profile?.onboarding_completed_at,
-          );
+          onboardingCompleted = Boolean(user.profile?.onboarding_completed_at);
 
           if (user.status !== UserStatus.ACTIVE) {
             throw new ForbiddenException('This account is not available.');
@@ -512,7 +508,10 @@ export class AuthService {
     }
   }
 
-  async completeOnboarding(user: AuthenticatedUser, dto: CompleteOnboardingDto) {
+  async completeOnboarding(
+    user: AuthenticatedUser,
+    dto: CompleteOnboardingDto,
+  ) {
     if (dto.additionalLanguages.includes(dto.primaryLanguage)) {
       throw new BadRequestException(
         'The primary language cannot also be an additional language.',
@@ -701,8 +700,7 @@ export class AuthService {
         );
       } catch (error) {
         this.logger.error(
-          'Failed to send password reset email',
-          error instanceof Error ? error.stack : String(error),
+          `Password reset email delivery failed; code=${mailFailureCode(error)}`,
         );
       }
     }
