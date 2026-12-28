@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { redisTransport } from './redis-transport.js';
 import {
   freezeRuntimeValue,
   runtimeEnvironment,
@@ -330,6 +331,7 @@ class RuntimeAuthority {
   }
   readiness(): RuntimeReadiness {
     return freezeRuntimeValue({
+      redisTransport: redisTransport(runtimeEnvironment(this.snapshot)),
       version: 1,
       profile: this.snapshot.profile,
       role: this.snapshot.role,

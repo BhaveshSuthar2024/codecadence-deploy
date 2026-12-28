@@ -1,0 +1,8 @@
+bucket       = "codecadence-terraform-state-068091562483"
+key          = "execution-host/development/terraform.tfstate"
+region       = "ap-south-1"
+profile      = "codecadence"
+encrypt      = true
+use_lockfile = true
+allowed_account_ids = ["068091562483"]
+workspace_key_prefix = "execution-host/development/workspaces"

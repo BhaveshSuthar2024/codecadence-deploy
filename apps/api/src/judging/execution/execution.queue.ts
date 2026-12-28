@@ -14,6 +14,7 @@ import {
 import { ExecutionActivationPolicy } from '../../config/execution-activation.policy.js';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
+import { redisTlsOptions } from '../../config/redis-transport.js';
 
 import {
   RUN_CODE_RATE_LIMIT_ACTION,
@@ -184,6 +185,7 @@ export function createExecutionRedisConnection(configService: ConfigService) {
   return {
     host: configService.getOrThrow<string>('EXECUTION_REDIS_HOST'),
     port: configService.getOrThrow<number>('EXECUTION_REDIS_PORT'),
+    ...redisTlsOptions(configService),
     ...(configService.get<string>('EXECUTION_REDIS_USERNAME')
       ? { username: configService.get<string>('EXECUTION_REDIS_USERNAME') }
       : {}),

@@ -131,6 +131,22 @@ export class SubmissionCreationService {
     const fingerprint = this.validateImmutableRequest(request);
     this.runtime?.assertDatabaseRead(this.dataSource);
 
+    if (this.runtime?.requiresAdmissionFence) {
+      const existing = await this.findExisting(
+        request.ownerUserId,
+        request.idempotencyKey,
+      );
+      if (existing) return this.resolveExisting(existing, fingerprint);
+      return this.runtime.withAdmission('SUBMIT', () =>
+        this.createNew(request, fingerprint),
+      );
+    }
+    return this.createNew(request, fingerprint);
+  }
+  private async createNew(
+    request: CreateSubmissionRequest,
+    fingerprint: string,
+  ): Promise<CreateSubmissionResult> {
     for (let attempt = 1; attempt <= MAX_CREATION_ATTEMPTS; attempt += 1) {
       const existing = await this.findExisting(
         request.ownerUserId,

@@ -1,0 +1,7 @@
+{
+  "Version":"2012-10-17",
+  "Statement":[
+    {"Effect":"Allow","Action":["iam:GetRole","iam:GetRolePolicy","iam:ListRolePolicies","iam:ListAttachedRolePolicies"],"Resource":["arn:aws:iam::068091562483:role/CodeCadenceExecutionHost","arn:aws:iam::068091562483:role/CodeCadenceExecutionTunnel"]},
+    {"Effect":"Allow","Action":"iam:GetInstanceProfile","Resource":"arn:aws:iam::068091562483:instance-profile/CodeCadenceExecutionHost"}
+  ]
+}

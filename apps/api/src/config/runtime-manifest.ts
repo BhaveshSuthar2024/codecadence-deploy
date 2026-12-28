@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { redisTransport } from './redis-transport.js';
 import { assertMigrationAgreement } from '../../database/migration-registry.js';
 import {
   freezeRuntimeValue,
@@ -38,6 +39,13 @@ export function validateRuntimeManifest(
   if (!input || typeof input !== 'object' || snapshot.profile === 'DISABLED')
     throw new Error('Protected runtime manifest required.');
   const manifest = input as RuntimeManifest;
+  const expectedTransport = redisTransport(runtimeEnvironment(snapshot));
+  if (
+    canonicalRuntimeJson(
+      manifest.verification?.redis.transport ?? { protocol: 'REDIS_TCP_V1' },
+    ) !== canonicalRuntimeJson(expectedTransport)
+  )
+    throw new Error('Runtime Redis transport manifest mismatch.');
   if (
     manifest.version !== 2 ||
     manifest.profile !== snapshot.profile ||

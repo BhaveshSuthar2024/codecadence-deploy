@@ -27,6 +27,10 @@ export interface EnvironmentVariables {
   DB_TLS_MODE: 'DISABLED' | 'VERIFY_FULL';
 
   EXECUTION_REDIS_HOST: string;
+  EXECUTION_REDIS_TLS: boolean;
+  EXECUTION_REDIS_TLS_SERVERNAME: string;
+  EXECUTION_REDIS_TLS_CA_PEM: string;
+  EXECUTION_CONTROL_KEY: string;
   EXECUTION_REDIS_PORT: number;
   EXECUTION_REDIS_USERNAME: string;
   EXECUTION_REDIS_PASSWORD: string;
@@ -478,6 +482,24 @@ export function validate(
     })(),
 
     EXECUTION_REDIS_HOST: optionalString('EXECUTION_REDIS_HOST', '127.0.0.1'),
+    EXECUTION_REDIS_TLS_SERVERNAME: optionalString(
+      'EXECUTION_REDIS_TLS_SERVERNAME',
+      '',
+    ),
+    EXECUTION_REDIS_TLS_CA_PEM: optionalString(
+      'EXECUTION_REDIS_TLS_CA_PEM',
+      '',
+    ),
+    EXECUTION_REDIS_TLS: runtimeFlag(
+      config.EXECUTION_REDIS_TLS,
+      'EXECUTION_REDIS_TLS',
+    ),
+    EXECUTION_CONTROL_KEY: (() => {
+      const key = optionalString('EXECUTION_CONTROL_KEY', '');
+      if (key && !/^[a-f0-9]{64}$/.test(key))
+        throw new Error('Invalid execution control key.');
+      return key;
+    })(),
     EXECUTION_REDIS_PORT: parsePort('EXECUTION_REDIS_PORT', 6380),
     EXECUTION_REDIS_USERNAME: executionRedisUsername,
     EXECUTION_REDIS_PASSWORD: executionRedisPassword,

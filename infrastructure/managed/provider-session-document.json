@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "description": "CodeCadence Judge0 fixed loopback port forward only",
+  "sessionType": "Port",
+  "properties": {
+    "portNumber": "2358",
+    "type": "LocalPortForwarding",
+    "localPortNumber": "2359"
+  }
+}

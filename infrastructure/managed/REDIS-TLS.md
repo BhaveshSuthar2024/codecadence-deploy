@@ -1,45 +1,67 @@
-# Deferred minimum Redis TLS change (design only)
+# Redis TCP/TLS: implemented locally; managed execution remains closed
 
-Browsing uses no execution Redis. Do not activate workers or point current
-plaintext clients at Upstash. TLS support alone is not Upstash certification.
+The shared Run/Submit connection factory supports EXECUTION_REDIS_TLS=true,
+exact hostname SNI, TLS >=1.2, certificate validation and trusted CA roots.
+RateLimitModule reuses it without changing lazy/offline/retry policies. Workers
+and BullMQ blocking duplicates inherit the same options. No Lua or quotas changed.
 
-1. Add a validated `EXECUTION_REDIS_TLS` option, closed/default false for existing
-   local deployments. Managed production Redis requires true. Use the configured
-   exact hostname as SNI, OS CA roots, minVersion TLSv1.2 and rejectUnauthorized
-   true. No NODE_TLS_REJECT_UNAUTHORIZED=0, custom permissive identity callback,
-   REST adapter, untrusted URL override or plaintext fallback.
-2. Put these options in `createExecutionRedisConnection` in execution.queue.ts.
-   Submission queue and worker helpers already inherit it. Reuse that helper in
-   RateLimitModule instead of maintaining a separate TLS implementation. Keep
-   current retry budgets, maxRetriesPerRequest, blocking duplicates, offline
-   queue, reservation/Lua behavior, ownership and quotas unchanged.
-3. Change RuntimeResourceVerifier's blanket `options.tls` rejection to an exact
-   transport binding: expected TLS options + SNI + actual authorized TLS socket
-   - configured host/port/user/database. Digest the bounded options as before;
-     reject unexpected callbacks/cert overrides and any client/transport change.
-     Do not merely remove the TLS rejection. Validate all actual DI producer,
-     quota, worker and duplicated blocking clients.
-4. Extend the existing manifest/readiness schema and release/protocol agreement
-   to pin the reviewed transport. Fresh manifests must be generated for actual
-   resources; stale plaintext manifests must not authorize TLS or vice versa.
-   Preserve marker immutability, ACL WHOAMI, INFO run_id, resource ownership,
-   role, release, cutover and opaque capability checks.
-5. Upstash INFO run_id/ACL behavior and distributed consistency remain separate
-   blockers. If the service cannot supply the current trusted identity or
-   cross-connection guarantees, stop: do not replace server identity with just
-   a hostname or accept eventually inconsistent quota ownership reads. A new
-   reviewed provider attestation contract or a compatible managed Redis service
-   is required. The PostgreSQL identity checks likewise must not be weakened to
-   activate Neon processing.
-6. Test trusted CA/hostname acceptance, invalid/expired/wrong-host certificates,
-   plaintext and forged-client rejection, TLS reconnect and blocking duplicate
-   behavior; then exact BullMQ 5.81.5/ioredis 5.11.1 BZPOPMIN fractional waits,
-   XREAD BLOCK, Lua/PEXPIRE NX, retries/stalls, crash recovery and negative ACLs
-   on a dedicated approved managed database. Confirm eviction OFF, persistence,
-   plan/connection/command limits and failover behavior. Existing OSS Redis
-   tests and the provider's generic BullMQ example are not proof of these gates.
+The actual DI verifier retains host/port/user/password/database, marker,
+ACL WHOAMI and INFO run_id checks. It additionally requires exact TLS options,
+a genuine authorized TLSSocket, peer hostname, immutable options and socket
+identity. A reconnected socket requires fresh verification. Plain objects,
+permissive callbacks and per-client CA overrides cannot satisfy verification.
 
-No transport code, algorithms, runtime protocols or authorization flags were
-changed for this deferred design. Scheduled execution still requires reviewed
-production capabilities, fresh worker/provider readiness, a server-side private
-Judge0 route and trustworthy remote admission fencing/drain before shutdown.
+TLS requires verification.redis.transport in a fresh release manifest:
+{protocol:"REDIS_TLS_V1",servername:"EXACT_HOST",rejectUnauthorized:true,minVersion:"TLSv1.2"}.
+An old manifest without transport pins means plaintext only; it cannot authorize
+TLS. Protected readiness includes the transport and manifest digest. Stage 4.1
+isolated plaintext profiles reject a TLS selector instead of silently ignoring it.
+No active manifest or runtime flag was changed.
+
+Local certificate tests cover actual trusted, untrusted, expired and wrong-host
+TLS handshakes. These are NOT Redis/BullMQ/Upstash integration results. Docker
+Desktop and managed test credentials were unavailable; live suites are pending.
+
+## Upstash compatibility: NO-GO under its documented consistency contract
+
+[Consistency](https://upstash.com/docs/redis/features/consistency) documents
+single-connection causal consistency and eventual replication, and says the old
+strong-consistency mode was deprecated. API, workers, blocking connections and
+reconciliation use independent connections. Finite successful command tests
+cannot prove the required cross-connection consistency or failover guarantees.
+Do not change Lua, introduce REST sync-token workarounds or weaken identity gates.
+
+[ACL/TLS](https://upstash.com/docs/redis/features/security),
+[compatibility](https://upstash.com/docs/redis/overall/compatibility),
+[persistence](https://upstash.com/docs/redis/help/faq) and
+[eviction](https://upstash.com/docs/redis/features/eviction) are documented.
+Actual plan guarantees, real run_id, restricted ACL identities, eviction OFF,
+connection budgets and recovery are unverified. Obtain provider evidence that
+satisfies the existing contract or choose a compatible managed Redis service.
+No provider is silently substituted.
+
+## Dedicated live verification prerequisites (all pending)
+
+Use a disposable database, not an application database. Verify console database
+ID and exact TCP hostname, authorized certificate, runtime/verifier ACL users,
+pinned run_id and an owner-installed non-expiring unique resource marker before
+any test mutation. Runtime clients must not replace/delete that marker. Never
+use FLUSHDB/FLUSHALL or wildcard cleanup. Existing local-only suite guards remain.
+
+Required matrix:
+
+- Actual Run quota/queue, Submit queue and both worker/blocking client options.
+- EVAL/EVALSHA and actual application reserve/inspect/rollback/release/cancel Lua.
+- PEXPIRE NX, hashes/zsets, fractional BZPOPMIN, XREAD BLOCK and streams used by
+  BullMQ 5.81.5 / ioredis 5.11.1.
+- Duplicate IDs, completed/failed retention, stalled jobs, crash/reconnect recovery.
+- Negative ACLs, 10/day boundary, UTC reset, cooldown and concurrency isolation.
+- Independent-client and failover guarantees, storage persistence, eviction OFF,
+  data-loss response and actual connection/command budgets.
+
+Future private input names: UPSTASH_TEST_DATABASE_ID, UPSTASH_TEST_HOST,
+UPSTASH_TEST_PORT, UPSTASH_TEST_RUNTIME_USERNAME, UPSTASH_TEST_RUNTIME_PASSWORD,
+UPSTASH_TEST_VERIFIER_USERNAME, UPSTASH_TEST_VERIFIER_PASSWORD,
+UPSTASH_TEST_EXPECTED_RUN_ID, UPSTASH_TEST_MARKER,
+UPSTASH_TEST_DISPOSABLE_APPROVAL=APPROVED_DISPOSABLE_TEST.
+Store only in ignored .dev-runtime/private/. No values in Git, CLI args or chat.

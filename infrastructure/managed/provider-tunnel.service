@@ -1,0 +1,27 @@
+# Install only on the separately approved operator-controlled Linux connector.
+[Unit]
+Description=CodeCadence private Judge0 SSM transport (never starts EC2)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=codecadence-provider
+EnvironmentFile=/etc/codecadence-provider/tunnel.env
+WorkingDirectory=/opt/codecadence
+ExecStartPre=/usr/bin/node /opt/codecadence/scripts/production/provider-preflight.mjs
+ExecStart=/usr/local/bin/aws --profile codecadence --region ap-south-1 ssm start-session --target i-0cb8b2e5473dcdb23 --document-name CodeCadence-Judge0Tunnel
+Restart=no
+TimeoutStopSec=30
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=codecadence-provider
+Environment=HOME=/var/lib/codecadence-provider
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

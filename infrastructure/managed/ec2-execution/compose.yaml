@@ -1,0 +1,104 @@
+name: ${COMPOSE_PROJECT_NAME:-codecadence-execution}
+x-worker: &worker
+  image: ${WORKER_IMAGE:?}
+  profiles: [processing]
+  init: true
+  user: "1000:1000"
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  network_mode: host
+  extra_hosts: ["${REDIS_DNS:?}:127.0.0.1"]
+  env_file: ["${PRIVATE_DIR:?}/worker.env"]
+  environment:
+    NODE_ENV: production
+    EXECUTION_REDIS_TLS: "true"
+    EXECUTION_REDIS_HOST: ${REDIS_DNS:?}
+    JUDGE0_URL: http://127.0.0.1:2359
+    NODE_OPTIONS: --max-old-space-size=256
+  secrets: [redis_runtime_password, database_password, judge0_token, redis_ca]
+  volumes: ["${RUNTIME_DIR:?}:/run/codecadence-runtime:ro"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+  mem_limit: 384m
+  memswap_limit: 384m
+  cpus: 0.5
+  stop_grace_period: 90s
+  logging: &logging
+    driver: json-file
+    options: { max-size: "5m", max-file: "3" }
+
+services:
+  redis:
+    image: ${REDIS_IMAGE:?}
+    user: "999:999"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: host
+    command: [/bin/sh, /opt/redis-tls-entrypoint.sh]
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 0.5
+    pids_limit: 64
+    stop_grace_period: 90s
+    secrets:
+      [
+        redis_runtime_password,
+        redis_verifier_password,
+        redis_operator_password,
+        redis_server_key,
+        redis_server_cert,
+        redis_ca,
+        redis_marker,
+      ]
+    volumes:
+      - ${REDIS_DATA_DIR:?}:/data
+      - ./redis-tls-entrypoint.sh:/opt/redis-tls-entrypoint.sh:ro
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=8m"]
+    logging: *logging
+  run-worker:
+    <<: *worker
+    env_file:
+      - ${PRIVATE_DIR:?}/worker.env
+      - ${PRIVATE_DIR:?}/run-worker.env
+    command: [run-worker]
+    secrets:
+      [
+        redis_runtime_password,
+        database_password,
+        judge0_token,
+        redis_ca,
+        run_control_key,
+      ]
+    depends_on: [redis]
+  submit-worker:
+    <<: *worker
+    env_file:
+      - ${PRIVATE_DIR:?}/worker.env
+      - ${PRIVATE_DIR:?}/submit-worker.env
+    command: [submit-worker]
+    secrets:
+      [
+        redis_runtime_password,
+        database_password,
+        judge0_token,
+        redis_ca,
+        submit_control_key,
+      ]
+    depends_on: [redis]
+
+secrets:
+  redis_runtime_password: { file: "${PRIVATE_DIR:?}/redis_runtime_password" }
+  redis_verifier_password: { file: "${PRIVATE_DIR:?}/redis_verifier_password" }
+  redis_operator_password: { file: "${PRIVATE_DIR:?}/redis_operator_password" }
+  redis_server_key: { file: "${PRIVATE_DIR:?}/redis_server_key" }
+  redis_server_cert: { file: "${PRIVATE_DIR:?}/redis_server_cert" }
+  redis_ca: { file: "${PRIVATE_DIR:?}/redis_ca" }
+  redis_marker: { file: "${PRIVATE_DIR:?}/redis_marker" }
+  database_password: { file: "${PRIVATE_DIR:?}/database_password" }
+  judge0_token: { file: "${PRIVATE_DIR:?}/judge0_token" }
+  run_control_key: { file: "${PRIVATE_DIR:?}/run_control_key" }
+  submit_control_key: { file: "${PRIVATE_DIR:?}/submit_control_key" }

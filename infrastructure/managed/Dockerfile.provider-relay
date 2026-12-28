@@ -1,0 +1,5 @@
+FROM node:24-bookworm-slim
+WORKDIR /opt/codecadence
+COPY scripts/production/provider-relay.mjs ./provider-relay.mjs
+USER 1000:1000
+ENTRYPOINT ["node", "provider-relay.mjs"]

@@ -19,6 +19,12 @@ import {
   type RuntimePermission,
 } from './runtime-contracts.js';
 import type { RuntimeVerificationEvidence } from './runtime-authorization.js';
+import {
+  assertRedisTransportOptions,
+  redisTransport,
+  verifiedRedisSocket,
+} from './redis-transport.js';
+import type { TLSSocket } from 'node:tls';
 import { Submission } from '../judging/entities/submission.entity.js';
 import { SubmissionTestResult } from '../judging/entities/submission-test-result.entity.js';
 import { SubmissionQuotaState } from '../judging/submissions/entities/submission-quota-state.entity.js';
@@ -34,6 +40,7 @@ import { ProblemStat } from '../problem-statistics/entities/problem-stat.entity.
 export const RUNTIME_READINESS_DEADLINE_MS = 15_000;
 export const REDIS_RUNTIME_MARKER = 'codecadence:runtime:resource-identity';
 export interface RuntimeRedisClient {
+  readonly connector?: { readonly stream?: unknown };
   readonly options: Record<string, unknown>;
   status: string;
   connect(): Promise<unknown>;
@@ -212,6 +219,7 @@ export function requiredRuntimeSchema(): RuntimeSchemaIdentity[] {
 export class RuntimeResourceVerifier {
   private readonly clients = new Map<string, RuntimeRedisClient>();
   private readonly redisOptions = new Map<string, string>();
+  private readonly redisSockets = new Map<string, TLSSocket | undefined>();
   private databaseProof?: {
     driver: unknown;
     pool: unknown;
@@ -261,10 +269,48 @@ export class RuntimeResourceVerifier {
             this.snapshot.resources.postgres
         )
           throw new Error('Actual PostgreSQL resource identity mismatch.');
+        const useReceiptReader =
+          this.snapshot.profile === 'PROTECTED_PRODUCTION' ||
+          Boolean(expected.receiptReaderDefinitionSha256);
+        if (useReceiptReader) {
+          const [reader] = await manager.query(
+            `SELECT pg_get_functiondef(p.oid) AS definition,r.rolname AS owner,p.prosecdef AS definer,p.provolatile AS volatility,r.rolcanlogin AS login,r.rolsuper AS superuser,r.rolcreaterole AS create_role,r.rolcreatedb AS create_db,r.rolbypassrls AS bypass,
+            has_any_column_privilege(current_user,'public.migrations','SELECT') AS direct_read,
+            has_table_privilege(r.oid,'public.migrations','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS owner_write,
+            pg_has_role(current_user,r.oid,'USAGE') AS owner_member,
+            EXISTS(SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
+            FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='cc_verification' AND p.proname='migration_receipts' AND p.pronargs=0`,
+          );
+          if (
+            !reader ||
+            reader.owner !== 'cc_receipt_owner' ||
+            [
+              'login',
+              'superuser',
+              'create_role',
+              'create_db',
+              'bypass',
+              'direct_read',
+              'owner_write',
+              'owner_member',
+              'public_execute',
+            ].some((field) => reader[field] !== false) ||
+            reader.definer !== true ||
+            reader.volatility !== 's' ||
+            !/^[a-f0-9]{64}$/.test(
+              expected.receiptReaderDefinitionSha256 ?? '',
+            ) ||
+            createHash('sha256').update(reader.definition).digest('hex') !==
+              expected.receiptReaderDefinitionSha256
+          )
+            throw new Error('Migration receipt reader identity mismatch.');
+        }
         assertAppliedMigrations(
           this.migrations,
           await manager.query(
-            'SELECT name,timestamp FROM public.migrations ORDER BY timestamp,id',
+            useReceiptReader
+              ? 'SELECT name,timestamp FROM cc_verification.migration_receipts()'
+              : 'SELECT name,timestamp FROM public.migrations ORDER BY timestamp,id',
           ),
         );
         const definitions = await manager.query(`
@@ -361,6 +407,14 @@ export class RuntimeResourceVerifier {
       !this.registrations.length
     )
       throw new Error('Redis identity pins/clients required.');
+    const expectedTransport = redisTransport(config);
+    if (
+      (pin.transport
+        ? runtimeDigest(pin.transport)
+        : runtimeDigest({ protocol: 'REDIS_TCP_V1' })) !==
+      runtimeDigest(expectedTransport)
+    )
+      throw new Error('Redis manifest transport agreement failed.');
     for (const registration of this.registrations) {
       const client = await boundedRuntimeOperation(registration.client());
       const options = client.options;
@@ -373,10 +427,10 @@ export class RuntimeResourceVerifier {
         Number(options.db ?? 0) !== pin.database ||
         options.keyPrefix ||
         options.path ||
-        options.sentinels ||
-        options.tls
+        options.sentinels
       )
         throw new Error('Actual DI Redis client configuration mismatch.');
+      assertRedisTransportOptions(options, expectedTransport);
       if (
         this.clients.has(registration.name) &&
         this.clients.get(registration.name) !== client
@@ -384,6 +438,8 @@ export class RuntimeResourceVerifier {
         throw new Error('DI Redis client identity changed.');
       if (client.status === 'wait')
         await boundedRuntimeOperation(client.connect());
+      const optionsDigest = runtimeDigest(client.options);
+      const socket = verifiedRedisSocket(client, expectedTransport);
       const [marker, info, username] = await boundedRuntimeOperation(
         Promise.all([
           client.get(pin.markerKey),
@@ -392,6 +448,9 @@ export class RuntimeResourceVerifier {
         ]),
       );
       if (
+        client.options !== options ||
+        optionsDigest !== runtimeDigest(client.options) ||
+        verifiedRedisSocket(client, expectedTransport) !== socket ||
         marker !== this.snapshot.resources.redis ||
         !/^[a-f0-9]{40}$/.test(pin.runId) ||
         !info.split(/\r?\n/).includes(`run_id:${pin.runId}`) ||
@@ -400,6 +459,10 @@ export class RuntimeResourceVerifier {
         throw new Error('Actual Redis resource identity mismatch.');
       this.clients.set(registration.name, client);
       this.redisOptions.set(registration.name, runtimeDigest(client.options));
+      this.redisSockets.set(
+        registration.name,
+        verifiedRedisSocket(client, expectedTransport),
+      );
     }
   }
   assertVerifiedRedisBindings(): void {
@@ -411,6 +474,15 @@ export class RuntimeResourceVerifier {
         this.redisOptions.get(name) !== runtimeDigest(client.options)
       )
         throw new Error('Verified DI Redis client binding changed.');
+      const transport = this.manifest.verification?.redis.transport ?? {
+        protocol: 'REDIS_TCP_V1' as const,
+      };
+      if (
+        verifiedRedisSocket(client, transport) !== this.redisSockets.get(name)
+      )
+        throw new Error(
+          'Verified Redis TLS socket changed; fresh resource verification required.',
+        );
     }
   }
   async verifyRelease(): Promise<void> {

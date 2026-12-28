@@ -72,6 +72,7 @@ function assertStage41Config(config: EnvironmentVariables): void {
     config.DB_NAME !== STAGE41_DATABASE ||
     config.EXECUTION_REDIS_HOST !== '127.0.0.1' ||
     config.EXECUTION_REDIS_PORT !== STAGE41_REDIS_PORT ||
+    config.EXECUTION_REDIS_TLS ||
     config.JUDGE0_URL !== 'http://127.0.0.1:2358'
   ) {
     throw new Error(

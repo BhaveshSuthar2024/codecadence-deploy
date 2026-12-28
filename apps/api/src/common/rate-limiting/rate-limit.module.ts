@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { createRequire } from 'node:module';
 import { ProtectedRuntimeService } from '../../config/protected-runtime.service.js';
 import type { RuntimeRedisClient } from '../../config/runtime-resource.verifier.js';
+import { createExecutionRedisConnection } from '../../judging/execution/execution.queue.js';
 
 import {
   RATE_LIMIT_REDIS,
@@ -29,13 +30,7 @@ const Redis = require('ioredis') as new (
         runtime?: ProtectedRuntimeService,
       ) => {
         const client = new Redis({
-          host: configService.getOrThrow<string>('EXECUTION_REDIS_HOST'),
-          port: configService.getOrThrow<number>('EXECUTION_REDIS_PORT'),
-          username:
-            configService.get<string>('EXECUTION_REDIS_USERNAME') || undefined,
-          password:
-            configService.get<string>('EXECUTION_REDIS_PASSWORD') || undefined,
-          maxRetriesPerRequest: null,
+          ...createExecutionRedisConnection(configService),
           enableOfflineQueue: false,
           lazyConnect: true,
           disableClientInfo: true,

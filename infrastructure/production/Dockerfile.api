@@ -26,6 +26,7 @@ COPY --from=build /repo/apps/api/dist ./dist
 COPY scripts/production/secrets.mjs scripts/production/entrypoint.mjs scripts/production/maintenance.mjs scripts/production/seed.mjs ./ops/
 COPY scripts/production/managed.mjs ./ops/
 COPY scripts/production/maintenance-neon.mjs ./ops/
+COPY scripts/production/worker-memory.mjs ./ops/
 USER 1000:1000
 ENTRYPOINT ["node", "ops/entrypoint.mjs"]
 

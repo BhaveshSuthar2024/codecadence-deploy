@@ -106,6 +106,19 @@ export async function exportSource(root, destination) {
     "apps/api/src/config/database-transport.ts",
     "apps/api/src/config/database.config.ts",
     "apps/api/src/config/env.validation.ts",
+    "apps/api/src/config/redis-transport.ts",
+    "apps/api/src/config/runtime-resource.verifier.ts",
+    "apps/api/src/config/protected-runtime.service.ts",
+    "apps/api/src/config/protected-runtime.module.ts",
+    "apps/api/src/config/distributed-admission.ts",
+    "apps/api/src/config/execution-control.controller.ts",
+    "apps/api/src/judging/execution/execution-enqueue.service.ts",
+    "apps/api/src/judging/submissions/submission-creation.service.ts",
+    "apps/api/src/config/runtime-manifest.ts",
+    "apps/api/src/config/runtime-contracts.ts",
+    "apps/api/src/config/runtime-authorization.ts",
+    "apps/api/src/config/execution-integration-preflight.ts",
+    "apps/api/src/common/rate-limiting/rate-limit.module.ts",
     "apps/api/database/data-source.ts",
     "pnpm-lock.yaml",
     "package.json",
@@ -133,12 +146,33 @@ export async function exportSource(root, destination) {
   }
   for (const name of await readdir(join(root, "infrastructure/managed"))) {
     if (
-      /^(README\.md|BROWSING\.md|DEPENDENCIES\.md|REDIS-TLS\.md|neon-grants\.sql|neon-client\.sh|render\.yaml|railway\.(?:run-worker|submit-worker)\.json|vercel\.json|(?:api|web|workers|neon-owner)\.env\.example)$/.test(
+      /^(README\.md|BROWSING\.md|DEPENDENCIES\.md|EXECUTION\.md|REDIS-TLS\.md|Dockerfile\.provider-relay|provider-(?:tunnel|relay)\.service|provider-session-document\.json|neon-grants\.sql|neon-client\.sh|render\.yaml|railway\.(?:run-worker|submit-worker)\.json|vercel\.json|(?:api|web|workers|neon-owner|provider)\.env\.example)$/.test(
         name,
       )
     )
       overlay.push("infrastructure/managed/" + name);
   }
+  for (const name of await readdir(
+    join(root, "infrastructure/managed/ec2-execution"),
+  )) {
+    if (
+      /^(?:README\.md|DEPLOYMENT-REVIEW\.md|compose\.yaml|control-schema\.sql|redis-tls-entrypoint\.sh|(?:host|worker|run-worker|submit-worker)\.env\.example|distributed-control\.example\.json)$/.test(
+        name,
+      )
+    )
+      overlay.push("infrastructure/managed/ec2-execution/" + name);
+  }
+  for (const name of [
+    "main.tf",
+    "backend.hcl.example",
+    "backend-policy.json.example",
+    "iam-review-policy.json.example",
+    "iam-provision-policy.json.example",
+    "IAM-REVIEW.md",
+    ".terraform.lock.hcl",
+    ".gitignore",
+  ])
+    overlay.push("infrastructure/terraform/execution-host/" + name);
   for (const path of overlay) {
     assert.ok(
       (await lstat(join(root, path))).isFile(),

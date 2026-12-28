@@ -1,0 +1,29 @@
+{
+  "releaseId": "REPLACE_WITH_APPROVED_RELEASE",
+  "epoch": "REPLACE_WITH_APPROVED_CUTOVER_UUID",
+  "resources": {
+    "postgres": "REPLACE_WITH_VERIFIED_DIGEST",
+    "redis": "REPLACE_WITH_VERIFIED_DIGEST",
+    "provider": "REPLACE_WITH_VERIFIED_DIGEST"
+  },
+  "peers": [
+    {
+      "role": "API",
+      "url": "https://codecadence-api.onrender.com/api/v1/internal/execution-control",
+      "launchId": "REPLACE_WITH_API_LAUNCH_UUID",
+      "key": "REPLACE_PRIVATELY_WITH_API_CONTROL_KEY"
+    },
+    {
+      "role": "RUN_WORKER",
+      "url": "http://127.0.0.1:3361/internal/execution-control",
+      "launchId": "REPLACE_WITH_RUN_LAUNCH_UUID",
+      "key": "REPLACE_PRIVATELY_WITH_RUN_CONTROL_KEY"
+    },
+    {
+      "role": "SUBMISSION_WORKER",
+      "url": "http://127.0.0.1:3362/internal/execution-control",
+      "launchId": "REPLACE_WITH_SUBMIT_LAUNCH_UUID",
+      "key": "REPLACE_PRIVATELY_WITH_SUBMIT_CONTROL_KEY"
+    }
+  ]
+}

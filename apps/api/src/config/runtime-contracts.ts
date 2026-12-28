@@ -65,6 +65,15 @@ export interface RuntimeResources {
   readonly redis: string;
   readonly provider: string;
 }
+export type RuntimeRedisTransport =
+  | { readonly protocol: 'REDIS_TCP_V1' }
+  | {
+      readonly protocol: 'REDIS_TLS_V1';
+      readonly servername: string;
+      readonly rejectUnauthorized: true;
+      readonly minVersion: 'TLSv1.2';
+      readonly caSha256?: string;
+    };
 export interface RuntimePolicy {
   readonly run: {
     readonly dailyQuota: 10;
@@ -93,13 +102,17 @@ export interface RuntimeManifest {
   readonly policy: RuntimePolicy;
   /** Required by application bootstrap; absent only in older offline contract fixtures. */
   readonly verification?: {
+    readonly controlDefinitionsDigest?: string;
     readonly postgres: {
       readonly systemIdentifier: string;
       readonly databaseOid: string;
       readonly serverAddress: string;
       readonly serverPort: number;
+      readonly receiptReaderDefinitionSha256?: string;
     };
     readonly redis: {
+      /** Mandatory for TLS; absent legacy manifests authorize plaintext only. */
+      readonly transport?: RuntimeRedisTransport;
       readonly runId: string;
       readonly database: number;
       readonly markerKey: 'codecadence:runtime:resource-identity';
@@ -127,6 +140,7 @@ export interface RuntimeManifest {
   };
 }
 export interface RuntimeReadiness {
+  readonly redisTransport?: RuntimeRedisTransport;
   readonly version: 1;
   readonly profile: RuntimeProfile;
   readonly role: RuntimeRole;

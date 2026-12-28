@@ -136,6 +136,17 @@ export class ExecutionEnqueueService {
         return this.queued(existing.execution_id);
       assertRuntimePermission(this.runtime, 'RUN_ADMIT');
     }
+    if (this.runtime?.requiresAdmissionFence)
+      return this.runtime.withAdmission('RUN', () =>
+        this.startNew(request, ownerUserId, idempotencyKey),
+      );
+    return this.startNew(request, ownerUserId, idempotencyKey);
+  }
+  private async startNew(
+    request: ExecutionRequest,
+    ownerUserId: string,
+    idempotencyKey?: string,
+  ): Promise<ExecutionStartResponse> {
     try {
       const attempt = {
         enqueueAttemptId: randomUUID(),

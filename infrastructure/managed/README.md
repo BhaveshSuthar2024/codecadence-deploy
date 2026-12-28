@@ -66,24 +66,23 @@ not resolved by source export.
 
 Upstash documents TCP/TLS, durable storage and optional eviction (must be OFF),
 but exact BullMQ/Lua, ACL, cross-connection consistency and resource-identity
-requirements remain unverified. Current clients do not support the required TLS
-binding. Never substitute REST, plaintext, skipVersionCheck or weaker identity
+requirements remain unverified. TLS factories/socket binding are now implemented
+and tested locally; this is not Upstash certification. Its documented consistency
+contract is a separate blocker. Never substitute REST, plaintext, skipVersionCheck or weaker identity
 checks. Existing protected production admission is deliberately closed.
 
-Railway **actual account** limits remain unverified: no authenticated account
-access was available. Published Free limits are 3 services/project and 0.5 GB
-RAM/service, with $5 monthly usage. Trial/account outbound restrictions must be
-checked privately. Planning estimate for two Node/Nest workers is 300-500 MB
-combined idle RAM (not measured Railway RSS), roughly $3-$5/month RAM alone if
-continuous, plus CPU, egress and Redis commands. Queue polling can prevent sleep;
-stop workers explicitly after trustworthy admission closure and drain. The
-Rs1,000 total budget is not certified.
+Railway **actual account** limits and worker memory remain unverified: account
+access and authorized running workers were unavailable. The memory helper reads
+actual worker PIDs; its fixture tests are not measured RSS. Queue polling can
+prevent sleep. Stop workers only after trustworthy admission closure and drain.
+The INR 1,000 total budget is not certified. See [EXECUTION.md](EXECUTION.md) for
+account steps, exact pending gates and the server-owned private transport.
 
 Scheduled demos also require supported production capabilities, fresh worker
 and provider readiness, global capacity/abuse protection and a server-side
 private Judge0 route. Laptop SSM forwarding is not a deployment solution. A
-reviewed relay using short-lived workload identity, private networking and mTLS
-is a candidate, but no route, IAM credential, tunnel or worker was provisioned.
+server-owned SSM preflight and mTLS relay are prepared and tested with local
+certificates, but no route, IAM credential, tunnel or worker was provisioned.
 The current local supervisor cannot attest distributed Render/Railway drains.
 Do not stop demo workers/EC2 on an assumed drain or unknown provider work.
 

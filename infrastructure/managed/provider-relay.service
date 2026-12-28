@@ -1,0 +1,22 @@
+# Operator-started Linux ingress; the tunnel must already be active.
+[Unit]
+Description=CodeCadence private mTLS Judge0 ingress
+Requisite=codecadence-provider-tunnel.service
+After=codecadence-provider-tunnel.service
+
+[Service]
+Type=exec
+User=codecadence-relay
+EnvironmentFile=/etc/codecadence-provider/relay.env
+WorkingDirectory=/opt/codecadence
+ExecStart=/usr/bin/node /opt/codecadence/scripts/production/provider-relay.mjs
+Restart=no
+TimeoutStopSec=30
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

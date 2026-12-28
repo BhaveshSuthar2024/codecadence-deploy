@@ -30,7 +30,24 @@ export function managedLaunch(role, env) {
       ["NODE_ENV"],
       "Managed preparation supports only the disabled production profile.",
     );
-  if (env.RUNTIME_PROFILE !== "DISABLED")
+  const closedProtected =
+    env.RUNTIME_PROFILE === "PROTECTED_PRODUCTION" &&
+    /^[a-f0-9]{64}$/.test(env.EXECUTION_CONTROL_KEY ?? "") &&
+    env.EXECUTION_REDIS_TLS === "true" &&
+    [
+      "RUNTIME_RELEASE_ID",
+      "RUNTIME_LAUNCH_ID",
+      "RUNTIME_SOURCE_DIGEST",
+      "RUNTIME_MANIFEST_PATH",
+      "RUNTIME_POSTGRES_RESOURCE_ID",
+      "RUNTIME_REDIS_RESOURCE_ID",
+      "RUNTIME_PROVIDER_RESOURCE_ID",
+      "RUNTIME_CUTOVER_EPOCH",
+      "RUNTIME_CUTOVER_AT",
+    ].every((k) => Boolean(env[k])) &&
+    env.RUN_CODE_ADMISSION_ENABLED === "false" &&
+    env.SUBMISSION_ADMISSION_ENABLED === "false";
+  if (env.RUNTIME_PROFILE !== "DISABLED" && !closedProtected)
     throw new ManagedLaunchError(
       "MANAGED_RUNTIME_PROFILE_INVALID",
       ["RUNTIME_PROFILE"],
@@ -48,9 +65,20 @@ export function managedLaunch(role, env) {
     "EXECUTION_PROTECTED_INTEGRATION_ENABLED",
     "EXECUTION_PROTECTED_ENQUEUE_ENABLED",
   ];
-  const invalidFlags = flags.filter(
-    (key) => env[key] !== undefined && env[key] !== "" && env[key] !== "false",
-  );
+  const closedRecovery = new Set([
+    "RUN_CODE_RECOVERY_ENABLED",
+    "SUBMISSION_DISPATCH_ENABLED",
+    "SUBMISSION_RECONCILIATION_ENABLED",
+  ]);
+  const invalidFlags = flags
+    .filter(
+      (key) =>
+        env[key] !== undefined && env[key] !== "" && env[key] !== "false",
+    )
+    .filter(
+      (key) =>
+        !(closedProtected && closedRecovery.has(key) && env[key] === "true"),
+    );
   if (invalidFlags.length)
     throw new ManagedLaunchError(
       "MANAGED_EXECUTION_FLAG_INVALID",

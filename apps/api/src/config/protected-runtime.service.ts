@@ -6,6 +6,14 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { readFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import {
+  fencedAdmission,
+  authenticateControl,
+  controlSignature,
+  controlQuery,
+} from './distributed-admission.js';
 import { loadMigrationCatalog } from '../../database/migration-registry.js';
 import {
   freezeRuntimeValue,
@@ -32,6 +40,11 @@ import {
 } from './runtime-resource.verifier.js';
 
 const genuineRuntimes = new WeakSet<object>();
+const admissionContexts = new AsyncLocalStorage<{
+  runtime: ProtectedRuntimeService;
+  action: 'RUN' | 'SUBMIT';
+}>();
+const liveAdmissionContexts = new WeakSet<object>();
 const databaseOnly = new Set<RuntimePermission>([
   'SUBMIT_FINALIZE',
   'SUBMIT_RECOVER',
@@ -76,6 +89,252 @@ export class ProtectedRuntimeService
     'DISABLED';
   private readonly observedClients = new WeakSet<object>();
   private refresh?: Promise<void>;
+  private admissionClosed = false;
+  private controlServer?: Server;
+  private controlDefinitionsDigest?: string;
+  private controlVerified = false;
+  get requiresAdmissionFence(): boolean {
+    return (
+      this.snapshot.profile === 'PROTECTED_PRODUCTION' ||
+      Boolean(runtimeEnvironment(this.snapshot).EXECUTION_CONTROL_KEY)
+    );
+  }
+  private controlScope(): string {
+    return runtimeDigest({
+      resources: this.snapshot.resources,
+      releaseId: this.snapshot.releaseId,
+      epoch: this.snapshot.cutoverEpoch,
+    });
+  }
+  async withAdmission<T>(
+    action: 'RUN' | 'SUBMIT',
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    this.assert(action === 'RUN' ? 'RUN_ADMIT' : 'SUBMIT_ADMIT', this.database);
+    if (!this.requiresAdmissionFence) return operation();
+    return fencedAdmission(
+      this.database,
+      this.snapshot.cutoverEpoch,
+      this.controlScope(),
+      action,
+      async () => {
+        const context = { runtime: this, action };
+        liveAdmissionContexts.add(context);
+        try {
+          return await admissionContexts.run(context, operation);
+        } finally {
+          liveAdmissionContexts.delete(context);
+        }
+      },
+    );
+  }
+  async controlRequest(
+    action: 'status' | 'close',
+    headers: Record<string, unknown>,
+    body: string,
+  ) {
+    const key = runtimeEnvironment(this.snapshot).EXECUTION_CONTROL_KEY;
+    if (!this.protected || !key) throw new Error('Control unavailable.');
+    authenticateControl(
+      key,
+      this.snapshot.role,
+      action === 'close' ? 'POST' : 'GET',
+      action,
+      headers,
+      body,
+    );
+    const request = JSON.parse(body || '{}') as Record<string, unknown>;
+    if (
+      Object.keys(request).length !== 1 ||
+      request.epoch !== this.snapshot.cutoverEpoch
+    )
+      throw new Error('Control identity mismatch.');
+    if (action === 'close' && this.snapshot.role !== 'API')
+      throw new Error('Wrong control role.');
+    this.assertDatabaseRead(this.database);
+    if (action === 'close') {
+      this.admissionClosed = true; // Restrict locally even if the close commit is ambiguous.
+      await controlQuery(
+        this.database,
+        'SELECT cc_execution_control.close($1,$2)',
+        [this.snapshot.cutoverEpoch, this.controlScope()],
+      );
+    }
+    const [control] = await this.database.query(
+      'SELECT * FROM cc_execution_control.observe($1,$2)',
+      [this.snapshot.cutoverEpoch, this.controlScope()],
+    );
+    if (
+      !control ||
+      !['CLOSED', 'OPEN'].includes(control.state) ||
+      !/^\d+$/.test(String(control.unsettled)) ||
+      !Number.isSafeInteger(Number(control.unsettled)) ||
+      !/^\d+$/.test(String(control.closure_version))
+    )
+      throw new Error('Control state unavailable.');
+    if (control.state === 'CLOSED') this.admissionClosed = true;
+    const [counts] = await this.database.query(`SELECT
+      (SELECT count(*)::int FROM submissions WHERE status<>'COMPLETED') AS submissions,
+      (SELECT count(*)::int FROM submission_quota_state WHERE outstanding_submission_id IS NOT NULL) AS outstanding,
+      (SELECT count(*)::int FROM execution_lifecycles WHERE state<>'RELEASED') AS executions,
+      (SELECT count(*)::int FROM execution_enqueue_attempts a WHERE a.state='OPEN' AND NOT EXISTS(SELECT 1 FROM execution_lifecycles l WHERE l.enqueue_attempt_id=a.enqueue_attempt_id AND l.state='RELEASED')) AS enqueue_attempts,
+      (SELECT count(*)::int FROM submission_dispatch_outbox o JOIN submissions s ON s.id=o.submission_id WHERE s.status<>'COMPLETED' OR o.state='CLAIMED') AS outbox,
+      (SELECT count(*)::int FROM submission_judge_attempts WHERE state IN ('POTENTIALLY_ACCEPTED','REFERENCE_PERSISTED','AMBIGUOUS') OR (state='PERMANENT_FAILURE' AND intent_authorized_at IS NOT NULL)) AS unresolved_submit_provider,
+      (SELECT count(*)::int FROM execution_lifecycles WHERE provider_phase IN ('SUBMITTING','SUBMITTED','OUTCOME_UNKNOWN')) AS unresolved_run_provider`);
+    this.assertRedisResource();
+    const client = await [...this.redis.values()]
+      .find((registration) => !registration.name.includes('blocking'))
+      ?.client();
+    if (!client) throw new Error('Actual Redis client unavailable.');
+    const queueCounts: Record<string, number> = {};
+    for (const name of ['code-executions', 'code-submissions'])
+      for (const [suffix, command] of [
+        ['wait', 'LLEN'],
+        ['active', 'LLEN'],
+        ['paused', 'LLEN'],
+        ['delayed', 'ZCARD'],
+        ['prioritized', 'ZCARD'],
+        ['waiting-children', 'ZCARD'],
+      ]) {
+        const value = await client.call(command, `bull:${name}:${suffix}`);
+        if (
+          typeof value !== 'number' ||
+          !Number.isSafeInteger(value) ||
+          value < 0
+        )
+          throw new Error('Queue evidence invalid.');
+        queueCounts[name + ':' + suffix] = value;
+      }
+    if (
+      !counts ||
+      Object.keys(counts).length !== 7 ||
+      Object.values(counts).some(
+        (value) =>
+          typeof value !== 'number' ||
+          !Number.isSafeInteger(value) ||
+          value < 0,
+      )
+    )
+      throw new Error('Database drain evidence invalid.');
+    const [finalControl] = await this.database.query(
+      'SELECT * FROM cc_execution_control.observe($1,$2)',
+      [this.snapshot.cutoverEpoch, this.controlScope()],
+    );
+    if (
+      !finalControl ||
+      finalControl.state !== control.state ||
+      String(finalControl.closure_version) !== String(control.closure_version)
+    )
+      throw new Error('Closure changed during observation.');
+    this.assertDatabaseRead(this.database);
+    this.assertRedisResource();
+    const payload = JSON.stringify({
+      version: 1,
+      profile: this.snapshot.profile,
+      permissions: this.readiness().permissions.filter(
+        (p) => control.state === 'OPEN' || !p.endsWith('_ADMIT'),
+      ),
+      role: this.snapshot.role,
+      releaseId: this.snapshot.releaseId,
+      launchId: this.snapshot.launchId,
+      epoch: this.snapshot.cutoverEpoch,
+      resources: this.snapshot.resources,
+      at: Date.now(),
+      nonce: headers['x-cc-nonce'],
+      control: {
+        state: control.state,
+        closureVersion: String(control.closure_version),
+        unsettled: Number(control.unsettled),
+      },
+      admission: {
+        run: control.state === 'OPEN' && this.can('RUN_ADMIT'),
+        submit: control.state === 'OPEN' && this.can('SUBMIT_ADMIT'),
+      },
+      processingReady:
+        this.snapshot.role === 'API' ||
+        this.starters.some(
+          (c) =>
+            c.started &&
+            c.permission.endsWith('_PROCESS') &&
+            this.can(c.permission),
+        ),
+      counts,
+      queueCounts,
+    });
+    return {
+      payload,
+      signature: controlSignature(
+        key,
+        this.snapshot.role,
+        'RESPONSE',
+        action,
+        String(headers['x-cc-time']),
+        String(headers['x-cc-nonce']),
+        payload,
+      ),
+    };
+  }
+  private async verifyControlState(): Promise<void> {
+    if (!this.requiresAdmissionFence) return;
+    if (!runtimeEnvironment(this.snapshot).EXECUTION_CONTROL_KEY)
+      throw new Error('Protected control authentication required.');
+    const definitions = await this.database.query(
+      "SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='cc_execution_control' ORDER BY p.proname,p.oid",
+    );
+    if (
+      definitions.length !== 4 ||
+      !this.controlDefinitionsDigest ||
+      runtimeDigest(definitions) !== this.controlDefinitionsDigest
+    )
+      throw new Error('Protected control definitions mismatch.');
+    const [row] = await this.database.query(
+      'SELECT * FROM cc_execution_control.observe($1,$2)',
+      [this.snapshot.cutoverEpoch, this.controlScope()],
+    );
+    if (!row || !['OPEN', 'CLOSED'].includes(row.state))
+      throw new Error('Protected control identity unavailable.');
+    this.admissionClosed ||= row.state === 'CLOSED';
+    this.controlVerified = true;
+  }
+  private async startControl(): Promise<void> {
+    if (!this.requiresAdmissionFence) return;
+    if (!this.controlVerified)
+      throw new Error('Control verification unavailable.');
+    if (this.snapshot.role === 'API') return;
+    this.controlServer = createServer(async (req, res) => {
+      const action =
+        req.url === '/internal/execution-control/status' && req.method === 'GET'
+          ? 'status'
+          : undefined;
+      if (!action) {
+        res.writeHead(404).end();
+        return;
+      }
+      try {
+        const body = String(req.headers['x-cc-body'] ?? '');
+        if (body.length > 256) throw new Error();
+        const result = await boundedRuntimeOperation(
+          this.controlRequest(action, req.headers, body),
+          5000,
+        );
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(result));
+      } catch {
+        res.writeHead(503).end('{"code":"CONTROL_UNAVAILABLE"}');
+      }
+    });
+    this.controlServer.requestTimeout = 5000;
+    this.controlServer.headersTimeout = 5000;
+    await new Promise<void>((resolve, reject) => {
+      this.controlServer!.once('error', reject);
+      this.controlServer!.listen(
+        this.snapshot.role === 'RUN_WORKER' ? 3361 : 3362,
+        '127.0.0.1',
+        resolve,
+      );
+    });
+  }
   constructor(
     readonly snapshot: RuntimeConfiguration,
     readonly database: DataSource,
@@ -139,9 +398,18 @@ export class ProtectedRuntimeService
   }
   assert(permission: RuntimePermission, database?: DataSource): void {
     try {
+      const admission = admissionContexts.getStore();
+      const existingFlight =
+        admission?.runtime === this &&
+        liveAdmissionContexts.has(admission) &&
+        permission ===
+          (admission.action === 'RUN' ? 'RUN_ADMIT' : 'SUBMIT_ADMIT');
       if (
         !genuineRuntimes.has(this) ||
         this.stopped ||
+        (this.admissionClosed &&
+          permission.endsWith('_ADMIT') &&
+          !existingFlight) ||
         this.blocked.has(permission) ||
         (database && database !== this.database)
       )
@@ -320,6 +588,8 @@ export class ProtectedRuntimeService
             this.snapshot,
             migrations,
           );
+          this.controlDefinitionsDigest =
+            manifest.verification?.controlDefinitionsDigest;
           this.verifier = new RuntimeResourceVerifier(
             this.snapshot,
             this.database,
@@ -333,6 +603,7 @@ export class ProtectedRuntimeService
       );
       if (this.stopped) throw new Error('Runtime startup cancelled.');
       this.initialized = true;
+      await this.startControl();
       await this.startConsumers();
       this.publishReadiness();
       this.scheduleHealth();
@@ -348,6 +619,7 @@ export class ProtectedRuntimeService
     const redisEpoch = this.redisEpoch;
     const verifier = this.verifier!;
     await verifier.verifyDatabase();
+    await this.verifyControlState();
     let redisReady = true,
       providerReady = true;
     try {
@@ -427,6 +699,10 @@ export class ProtectedRuntimeService
   async beforeApplicationShutdown(): Promise<void> {
     this.stopped = true;
     clearTimeout(this.timer);
+    if (this.controlServer?.listening)
+      await new Promise<void>((resolve) =>
+        this.controlServer!.close(() => resolve()),
+      );
     this.revokeAll();
     if (this.refresh)
       await boundedRuntimeOperation(this.refresh).catch(() => undefined);
