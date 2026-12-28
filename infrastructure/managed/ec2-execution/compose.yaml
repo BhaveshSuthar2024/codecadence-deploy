@@ -30,6 +30,31 @@ x-worker: &worker
     options: { max-size: "5m", max-file: "3" }
 
 services:
+  provider-relay:
+    image: ${WORKER_IMAGE:?}
+    profiles: [transport]
+    entrypoint: [node, ops/provider-relay.mjs]
+    command: []
+    user: "1000:1000"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: host
+    env_file: ["${PRIVATE_DIR:?}/provider-relay.env"]
+    environment:
+      PROVIDER_RELAY_MODE: ingress
+      PORT: "8443"
+      PROVIDER_SERVER_KEY_FILE: /run/secrets/provider_server_key
+      PROVIDER_SERVER_CERT_FILE: /run/secrets/provider_server_cert
+      PROVIDER_CLIENT_CA_FILE: /run/secrets/provider_client_ca
+    secrets: [provider_server_key, provider_server_cert, provider_client_ca]
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    stop_grace_period: 30s
+    logging: *logging
   redis:
     image: ${REDIS_IMAGE:?}
     user: "999:999"
@@ -91,6 +116,9 @@ services:
     depends_on: [redis]
 
 secrets:
+  provider_server_key: { file: "${PRIVATE_DIR:?}/provider_server_key" }
+  provider_server_cert: { file: "${PRIVATE_DIR:?}/provider_server_cert" }
+  provider_client_ca: { file: "${PRIVATE_DIR:?}/provider_client_ca" }
   redis_runtime_password: { file: "${PRIVATE_DIR:?}/redis_runtime_password" }
   redis_verifier_password: { file: "${PRIVATE_DIR:?}/redis_verifier_password" }
   redis_operator_password: { file: "${PRIVATE_DIR:?}/redis_operator_password" }

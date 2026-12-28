@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyDeploymentUserMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetUser",
+        "iam:ListUserPolicies",
+        "iam:ListAttachedUserPolicies"
+      ],
+      "Resource": "arn:aws:iam::068091562483:user/codecadence-terraform"
+    },
+    {
+      "Sid": "SimulateOnlyDeploymentUserPolicies",
+      "Effect": "Allow",
+      "Action": "iam:SimulatePrincipalPolicy",
+      "Resource": "arn:aws:iam::068091562483:user/codecadence-terraform"
+    }
+  ]
+}

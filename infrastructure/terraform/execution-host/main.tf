@@ -60,6 +60,16 @@ resource "aws_security_group" "execution" {
     prefix_list_ids  = []
     security_groups  = []
     self             = false
+    }, {
+    description      = "Pinned client-certificate provider relay from Render only"
+    protocol         = "tcp"
+    from_port        = 8443
+    to_port          = 8443
+    cidr_blocks      = sort(tolist(var.render_egress_ipv4_cidrs))
+    ipv6_cidr_blocks = []
+    prefix_list_ids  = []
+    security_groups  = []
+    self             = false
   }] : []
   egress {
     description = "SSM, Neon, package/image downloads and HTTPS services"

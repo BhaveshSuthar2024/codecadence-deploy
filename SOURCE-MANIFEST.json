@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "f9450c41fe736d6d5bfffb35eb756af83bf003dfe1e32625e98b8b059bdbe06f",
+  "sha256": "4d2207798bd6206dca769265eb18c580287d529f365a3e7423782ca537e95d0c",
   "files": [
     {
       "path": ".dockerignore",
@@ -1632,11 +1632,11 @@
     },
     {
       "path": "infrastructure/managed/Dockerfile.provider-relay",
-      "sha256": "e31462f7a2cdee9e967398c4139abc27ad8ed38ee4f9690c1c6909a0a76dd4f6"
+      "sha256": "0a16341041fac6498209460162cb772bfecf01a23d748a4ca40d841053ce0919"
     },
     {
       "path": "infrastructure/managed/ec2-execution/compose.yaml",
-      "sha256": "6d677f50b41b43d5c152ec2d3d2a2a6afe1975ebde925dcce7114ac4378256d6"
+      "sha256": "def523cdc5c0c44803f53eb0347ceb9b6612f36a202eff04d622ab5374f9c8f0"
     },
     {
       "path": "infrastructure/managed/ec2-execution/control-schema.sql",
@@ -1652,7 +1652,19 @@
     },
     {
       "path": "infrastructure/managed/ec2-execution/host.env.example",
-      "sha256": "6e61435c8522bbb60998cab14f4ade9d758cce052e438fa9b1e877710dc4fc6b"
+      "sha256": "f7ca8b38581819016e3d36424681d3f7726963f375963f46aa89dbea521380ad"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/OPERATOR-SMOKE.md",
+      "sha256": "4498074b8c1629da326fb5183435859fc06692044d5f2532d358baaf436540d3"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/PREDEPLOY-RELEASE.md",
+      "sha256": "78b2b8999547f684f67f1d277b6cc9fc8285d4efa4838311bbd8483f5e76bbb4"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/provider-relay.env.example",
+      "sha256": "1e06100a0cbf8686c89532701e1db72290d407a02d8c7242fc6f0f0cd94a0aba"
     },
     {
       "path": "infrastructure/managed/ec2-execution/README.md",
@@ -1663,12 +1675,20 @@
       "sha256": "6f623ea9de9802a64434e1470076ad5d2b1f61e5584788c1e61c9a8599626b77"
     },
     {
+      "path": "infrastructure/managed/ec2-execution/REGISTRY-RELEASE.md",
+      "sha256": "f615ef45b0f14aa3b91f90437fb4c10f3908b381fe64ff3ba168aca6bf8c4f09"
+    },
+    {
       "path": "infrastructure/managed/ec2-execution/run-worker.env.example",
       "sha256": "801e4d0bfced3a81e0d51dea6e9477ad51ec9190e364e6ae675093720bfab4fb"
     },
     {
       "path": "infrastructure/managed/ec2-execution/submit-worker.env.example",
       "sha256": "7ffd6119af93ee698360acff5d20f9d15b846391c6b246c06f8419c798a91872"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/TRANSPORT.md",
+      "sha256": "77c27d309b6912c5dd1b11c9d8d31519f02acbbbcc5c779143a3a3b7048dba54"
     },
     {
       "path": "infrastructure/managed/ec2-execution/worker.env.example",
@@ -1748,7 +1768,7 @@
     },
     {
       "path": "infrastructure/production/Dockerfile.api",
-      "sha256": "e85cfdb51ca9cc3bd100ce51102dcb1d81ddaa69a585c12b6c603a6198649fc8"
+      "sha256": "3c2ad8d421e22861a81a812b402efbbe96f8e35d13b3038a3027e54a7e07081c"
     },
     {
       "path": "infrastructure/production/Dockerfile.web",
@@ -1791,6 +1811,18 @@
       "sha256": "13518abfda2f9a18cc7261b06579396f7e240130da6bcfcdb09b01a470a65144"
     },
     {
+      "path": "infrastructure/terraform/execution-host/console-planning-reads.json",
+      "sha256": "672192190e3c753e07ac0d9a2c5fe99fa3d14b8d73227e51390ad60b1a308078"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/console-provisioning.json",
+      "sha256": "eead1c4a61767754f95be4c8852703138286383a5cad4202a4c15a751a8af66a"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/console-self-review.json",
+      "sha256": "5fd01953d5aa0c9b116b3865ea95aa4be107a8b3954dab0c41dcbd03f4713239"
+    },
+    {
       "path": "infrastructure/terraform/execution-host/iam-provision-policy.json.example",
       "sha256": "6980ec727ed3cf6575001ed77706f55e9943f2d8ecb055539cd14ebc3acb1e47"
     },
@@ -1800,11 +1832,27 @@
     },
     {
       "path": "infrastructure/terraform/execution-host/IAM-REVIEW.md",
-      "sha256": "8205f0deb4b716569c4482a4361e9cecd9a4137b3af78ff1e9ce7aa235ca1d32"
+      "sha256": "b01acce7e6cc44e3373bf4c777aed01f45bb7bc204f4f4a3431f02bfaa8e1713"
     },
     {
       "path": "infrastructure/terraform/execution-host/main.tf",
-      "sha256": "643cc0f7b1ad738dbd87c0e150c3518d36fa622f4ba1a790f5563b89ef9e1967"
+      "sha256": "613ed18a783d1a162feb61106b9b076d23d8cc3b775e395da3c5ff4985a5bdac"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/registry-creation-policy.json",
+      "sha256": "ce0321bc7c44f671b34bee03337ad932991459b847e3b131cf1178ed966388e1"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/registry-publisher-policy.json",
+      "sha256": "5e278512019209e1adeef82ec635f8c7a1792201859d3779b8d2b1d6189f19d9"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/registry.tf",
+      "sha256": "302935d2a63145a53cf3a35f270df072f4257ca9c063b0ad65ee8164b14555f3"
+    },
+    {
+      "path": "infrastructure/terraform/execution-host/USER-POLICY-GAPS.md",
+      "sha256": "d744b859e14788a8da6403fb92d3de8e4467bc2951ffced7c4cf89394034dc71"
     },
     {
       "path": "package.json",
@@ -1832,7 +1880,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "43cb1767779cc3d929b349944530e8f8ac08c6f875b6c85897c96e73806665e9"
+      "sha256": "7c233b04c2517503874e1f44ff04b42c5d853dacb4047da432443f1bd96c3a15"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",
@@ -1848,7 +1896,7 @@
     },
     {
       "path": "scripts/production/managed.mjs",
-      "sha256": "d023df6c93c0467336ab51a3bd304479f1bddc66b135a5309273c461ffab0113"
+      "sha256": "e5d9d9bcc0a392638448b8e6494c52dc8020f715e75dbe7173a5800b5e79c93f"
     },
     {
       "path": "scripts/production/neon-execution-preflight.mjs",
@@ -1863,8 +1911,12 @@
       "sha256": "9a28d5ece0c04089c719f40ca3a2495f1a5019b440bc953992c905cd8544d3c4"
     },
     {
+      "path": "scripts/production/provider-relay.integration.mjs",
+      "sha256": "faceab442da406d915544e9ace9fc401260d0c7380b79a7fb8e618799d613488"
+    },
+    {
       "path": "scripts/production/provider-relay.mjs",
-      "sha256": "f07329888c800203c86c5c9825385bbdc76d5062f3489f20c17d818200714601"
+      "sha256": "a9181fc922a5c3bf9c255b337ab13cf3e7d6195e4e1580e0acb65fa28a2d49fb"
     },
     {
       "path": "scripts/production/render.mjs",

@@ -11,6 +11,11 @@ and default-version/attachment checks remain administrator prerequisites.
 The user's aggregate inline-policy quota has been reached. Install provisioning
 as a **customer-managed** policy using USER-POLICY-GAPS.md, not the generic inline
 commands below. Leave any successfully installed planning policy unchanged.
+The separately prepared `console-self-review.json` adds only GetUser,
+ListUserPolicies, ListAttachedUserPolicies and SimulatePrincipalPolicy on the
+deployment user's exact ARN. It is a customer-managed read/simulation delta,
+not a provisioning grant. See the managed execution PREDEPLOY-RELEASE.md handoff
+for administrator confirmation and the local worker-build verification results.
 
 These files request review, not permission to attach policies or apply Terraform.
 Do not edit the existing Judge0 role, instance profile, instance or state.

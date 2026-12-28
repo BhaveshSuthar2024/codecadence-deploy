@@ -1,0 +1,53 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateAndTagOnlyExecutionRoles",
+      "Effect": "Allow",
+      "Action": ["iam:CreateRole", "iam:TagRole"],
+      "Resource": [
+        "arn:aws:iam::068091562483:role/CodeCadenceExecutionHost",
+        "arn:aws:iam::068091562483:role/CodeCadenceExecutionTunnel"
+      ]
+    },
+    {
+      "Sid": "WriteInlinePoliciesOnlyOnExecutionRoles",
+      "Effect": "Allow",
+      "Action": "iam:PutRolePolicy",
+      "Resource": [
+        "arn:aws:iam::068091562483:role/CodeCadenceExecutionHost",
+        "arn:aws:iam::068091562483:role/CodeCadenceExecutionTunnel"
+      ]
+    },
+    {
+      "Sid": "AttachOnlySSMAgentPolicyToExecutionHost",
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:aws:iam::068091562483:role/CodeCadenceExecutionHost",
+      "Condition": {
+        "ArnEquals": {
+          "iam:PolicyARN": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+        }
+      }
+    },
+    {
+      "Sid": "CreateOnlyExecutionHostProfile",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateInstanceProfile",
+        "iam:TagInstanceProfile",
+        "iam:AddRoleToInstanceProfile"
+      ],
+      "Resource": "arn:aws:iam::068091562483:instance-profile/CodeCadenceExecutionHost"
+    },
+    {
+      "Sid": "PassOnlyExecutionHostRoleToEC2",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::068091562483:role/CodeCadenceExecutionHost",
+      "Condition": {
+        "StringEquals": { "iam:PassedToService": "ec2.amazonaws.com" }
+      }
+    }
+  ]
+}

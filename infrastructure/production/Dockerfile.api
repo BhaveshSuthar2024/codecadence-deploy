@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG NODE_IMAGE=node:24-bookworm-slim
+ARG NODE_IMAGE=node@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 FROM ${NODE_IMAGE} AS toolchain
 WORKDIR /repo
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
@@ -25,6 +25,7 @@ COPY --from=production-dependencies /repo/apps/api/package.json ./package.json
 COPY --from=build /repo/apps/api/dist ./dist
 COPY scripts/production/secrets.mjs scripts/production/entrypoint.mjs scripts/production/maintenance.mjs scripts/production/seed.mjs ./ops/
 COPY scripts/production/managed.mjs ./ops/
+COPY scripts/production/provider-relay.mjs ./ops/
 COPY scripts/production/maintenance-neon.mjs ./ops/
 COPY scripts/production/worker-memory.mjs ./ops/
 USER 1000:1000
@@ -39,6 +40,10 @@ CMD ["run-worker"]
 
 FROM runtime AS submit-worker
 CMD ["submit-worker"]
+
+FROM runtime AS provider-relay
+ENTRYPOINT ["node", "ops/provider-relay.mjs"]
+CMD []
 
 FROM runtime AS maintenance
 CMD ["migration-status"]

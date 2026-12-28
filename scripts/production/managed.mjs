@@ -1,5 +1,6 @@
 // Managed hosting preparation: browse-only API, never a production activation bypass.
 import { spawn } from "node:child_process";
+import { startManagedProviderRelay } from "./provider-relay.mjs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -188,6 +189,67 @@ export function managedLaunch(role, env) {
   return ["dist/src/main.js"];
 }
 
+export async function launchManaged(role, env, spawnChild = spawn) {
+  const args = managedLaunch(role, env);
+  let transport;
+  if (env.RUNTIME_PROFILE === "PROTECTED_PRODUCTION") {
+    try {
+      transport = await startManagedProviderRelay(env);
+    } catch {
+      throw new ManagedLaunchError(
+        "MANAGED_PROVIDER_TRANSPORT_REJECTED",
+        [
+          "JUDGE0_URL",
+          "PROVIDER_RELAY_MODE",
+          "PROVIDER_RELAY_ORIGIN",
+          "PROVIDER_CLIENT_KEY_FILE",
+          "PROVIDER_CLIENT_CERT_FILE",
+          "PROVIDER_SERVER_CA_FILE",
+        ],
+        "Verified provider transport is required before protected bootstrap.",
+      );
+    }
+  }
+  let child,
+    finished = false,
+    stopping = false;
+  try {
+    child = spawnChild(process.execPath, args, { env, stdio: "inherit" });
+  } catch {
+    await transport?.close();
+    throw new ManagedLaunchError(
+      "MANAGED_CHILD_START_FAILED",
+      [],
+      "Managed child unavailable.",
+    );
+  }
+  const shutdown = () => {
+    if (!stopping && !finished) {
+      stopping = true;
+      child.kill("SIGTERM");
+    }
+  };
+  transport?.server.on("error", shutdown);
+  transport?.server.on("close", () => {
+    if (!finished) shutdown();
+  });
+  const completion = new Promise((resolve) => {
+    const finish = async (code) => {
+      if (finished) return;
+      finished = true;
+      try {
+        await transport?.close();
+      } catch {
+        code = 1;
+      }
+      resolve(code);
+    };
+    child.once("error", () => finish(1));
+    child.once("exit", (code, signal) => finish(code ?? (signal ? 1 : 0)));
+  });
+  return { child, transport, shutdown, completion };
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
@@ -199,20 +261,10 @@ if (
         [],
         "Exactly one managed application role is required.",
       );
-    const args = managedLaunch(process.argv[2], process.env);
-    const child = spawn(process.execPath, args, {
-      env: process.env,
-      stdio: "inherit",
-    });
+    const runtime = await launchManaged(process.argv[2], process.env);
     for (const signal of ["SIGTERM", "SIGINT"])
-      process.on(signal, () => child.kill(signal));
-    child.once("error", () => {
-      console.error("Managed application launch failed.");
-      process.exitCode = 1;
-    });
-    child.once("exit", (code, signal) => {
-      process.exitCode = code ?? (signal ? 1 : 0);
-    });
+      process.on(signal, runtime.shutdown);
+    process.exitCode = await runtime.completion;
   } catch (error) {
     const diagnostic = managedFailureDiagnostic(error);
     console.error(

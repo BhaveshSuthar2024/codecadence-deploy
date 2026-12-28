@@ -156,7 +156,7 @@ export async function exportSource(root, destination) {
     join(root, "infrastructure/managed/ec2-execution"),
   )) {
     if (
-      /^(?:README\.md|DEPLOYMENT-REVIEW\.md|compose\.yaml|control-schema\.sql|redis-tls-entrypoint\.sh|(?:host|worker|run-worker|submit-worker)\.env\.example|distributed-control\.example\.json)$/.test(
+      /^(?:README\.md|DEPLOYMENT-REVIEW\.md|PREDEPLOY-RELEASE\.md|REGISTRY-RELEASE\.md|TRANSPORT\.md|OPERATOR-SMOKE\.md|compose\.yaml|control-schema\.sql|redis-tls-entrypoint\.sh|(?:host|worker|run-worker|submit-worker|provider-relay)\.env\.example|distributed-control\.example\.json)$/.test(
         name,
       )
     )
@@ -164,6 +164,13 @@ export async function exportSource(root, destination) {
   }
   for (const name of [
     "main.tf",
+    "registry.tf",
+    "registry-creation-policy.json",
+    "registry-publisher-policy.json",
+    "console-planning-reads.json",
+    "console-provisioning.json",
+    "console-self-review.json",
+    "USER-POLICY-GAPS.md",
     "backend.hcl.example",
     "backend-policy.json.example",
     "iam-review-policy.json.example",
