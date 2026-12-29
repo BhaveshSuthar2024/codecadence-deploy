@@ -6,6 +6,8 @@ import {
   stat,
   lstat,
   realpath,
+  open,
+  readlink,
   access,
   mkdtemp,
   writeFile,
@@ -37,6 +39,11 @@ const relayReasons = new Set([
   "PROVIDER_RELAY_MOUNT_REQUIRED",
   "PROVIDER_RELAY_MOUNT_PATH_INVALID",
   "PROVIDER_RELAY_MOUNT_SYMLINK",
+  "PROVIDER_RELAY_MOUNT_BOUNDARY_INVALID",
+  "PROVIDER_RELAY_MOUNT_OWNERSHIP_INVALID",
+  "PROVIDER_RELAY_MOUNT_PERMISSIONS_INVALID",
+  "PROVIDER_RELAY_MOUNT_CHANGED",
+  "PROVIDER_RELAY_MOUNT_LINK_CHAIN_INVALID",
   "PROVIDER_RELAY_MOUNT_NOT_REGULAR",
   "PROVIDER_RELAY_MOUNT_MISSING",
   "PROVIDER_RELAY_MOUNT_UNREADABLE",
@@ -407,6 +414,164 @@ function validateRelayCertificate(material, usage) {
   }
 }
 
+const managedPemNames = [
+  ["PROVIDER_CLIENT_KEY_FILE", "provider_client_key"],
+  ["PROVIDER_CLIENT_CERT_FILE", "provider_client_cert"],
+  ["PROVIDER_SERVER_CA_FILE", "provider_server_ca"],
+];
+const sameFile = (a, b) =>
+  ["dev", "ino", "uid", "gid", "mode", "size", "mtimeMs", "ctimeMs"].every(
+    (field) => a[field] === b[field],
+  );
+
+/** Walk from pinned directory descriptors; never follow a filesystem symlink implicitly.
+ * /proc/self/fd is the Linux kernel descriptor namespace, not a configurable path.
+ * Only Render's three exact /etc/secrets names may use links. /run stays direct-only.
+ */
+async function openManagedPem(source, name, variable) {
+  const root =
+    source === `/etc/secrets/${name}` ? "/etc/secrets" : "/run/secrets";
+  if (source !== `${root}/${name}`)
+    throw relayFailure("PROVIDER_RELAY_MOUNT_PATH_INVALID", variable);
+  if (
+    process.platform !== "linux" ||
+    process.getuid() !== 1000 ||
+    process.getgid() !== 1000
+  )
+    throw relayFailure("PROVIDER_RELAY_MOUNT_OWNERSHIP_INVALID", variable);
+  const { O_RDONLY, O_DIRECTORY, O_NOFOLLOW, O_NONBLOCK } = filesystemConstants;
+  const directories = [];
+  let file;
+  const fail = (reason) => relayFailure("PROVIDER_RELAY_" + reason, variable);
+  const trustedDirectory = async (handle) => {
+    const info = await handle.stat();
+    if (!info.isDirectory() || info.uid !== 0 || ![0, 1000].includes(info.gid))
+      throw fail("MOUNT_OWNERSHIP_INVALID");
+    if (info.mode & 0o022) throw fail("MOUNT_PERMISSIONS_INVALID");
+  };
+  try {
+    let parent = await open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    directories.push(parent);
+    await trustedDirectory(parent);
+    for (const component of root.slice(1).split("/")) {
+      parent = await open(
+        `/proc/self/fd/${parent.fd}/${component}`,
+        O_RDONLY | O_DIRECTORY | O_NOFOLLOW,
+      );
+      directories.push(parent);
+      await trustedDirectory(parent);
+    }
+    const mount = parent;
+    let parts = [name],
+      hops = 0;
+    while (parts.length) {
+      const component = parts.shift();
+      const path = `/proc/self/fd/${parent.fd}/${component}`;
+      const info = await lstat(path);
+      if (info.isSymbolicLink()) {
+        if (root !== "/etc/secrets") throw fail("MOUNT_SYMLINK");
+        if (info.uid !== 0 || ![0, 1000].includes(info.gid))
+          throw fail("MOUNT_OWNERSHIP_INVALID");
+        if (++hops > 8) throw fail("MOUNT_LINK_CHAIN_INVALID");
+        const target = await readlink(path);
+        if (!sameFile(info, await lstat(path))) throw fail("MOUNT_CHANGED");
+        // Absolute links must stay within the approved mount. Relative links may
+        // use timestamp names (including '..data'), but never '.' or '..'.
+        if (target.startsWith("/") && !target.startsWith(root + "/"))
+          throw fail("MOUNT_BOUNDARY_INVALID");
+        const next = (
+          target.startsWith("/") ? target.slice(root.length + 1) : target
+        ).split("/");
+        if (
+          next.some(
+            (part) =>
+              !/^[A-Za-z0-9._-]{1,128}$/.test(part) ||
+              part === "." ||
+              part === "..",
+          )
+        )
+          throw fail("MOUNT_LINK_CHAIN_INVALID");
+        parts = [...next, ...parts];
+        if (parts.length > 8) throw fail("MOUNT_LINK_CHAIN_INVALID");
+        if (target.startsWith("/")) parent = mount;
+        continue;
+      }
+      if (parts.length) {
+        const child = await open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+        directories.push(child);
+        await trustedDirectory(child);
+        if (!sameFile(info, await child.stat())) throw fail("MOUNT_CHANGED");
+        parent = child;
+        continue;
+      }
+      if (component !== name) throw fail("MOUNT_BOUNDARY_INVALID");
+      if (!info.isFile()) throw fail("MOUNT_NOT_REGULAR");
+      file = await open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+      const actual = await file.stat();
+      if (!sameFile(info, actual)) throw fail("MOUNT_CHANGED");
+      if (!actual.isFile() || actual.nlink !== 1)
+        throw fail("MOUNT_NOT_REGULAR");
+      if (
+        !(root === "/etc/secrets"
+          ? actual.uid === 0
+          : [0, 1000].includes(actual.uid)) ||
+        ![0, 1000].includes(actual.gid)
+      )
+        throw fail("MOUNT_OWNERSHIP_INVALID");
+      if (actual.mode & 0o7027) throw fail("MOUNT_PERMISSIONS_INVALID");
+      return { file, info: actual };
+    }
+    throw fail("MOUNT_LINK_CHAIN_INVALID");
+  } catch (error) {
+    await file?.close();
+    if (error instanceof ProviderRelayError) throw error;
+    if (error?.code === "ELOOP") throw fail("MOUNT_LINK_CHAIN_INVALID");
+    throw mountFailure(error, variable);
+  } finally {
+    for (const handle of directories.reverse()) await handle.close();
+  }
+}
+
+async function readManagedPem(source, name, variable) {
+  const { file, info } = await openManagedPem(source, name, variable);
+  try {
+    if (info.size > 65536)
+      throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", variable);
+    if (info.size === 0)
+      throw relayFailure("PROVIDER_RELAY_MOUNT_EMPTY", variable);
+    const buffer = Buffer.alloc(65537);
+    let length = 0;
+    while (length < buffer.length) {
+      const { bytesRead } = await file.read(
+        buffer,
+        length,
+        buffer.length - length,
+        length,
+      );
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+    if (length > 65536)
+      throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", variable);
+    if (length !== info.size || !sameFile(info, await file.stat()))
+      throw relayFailure("PROVIDER_RELAY_MOUNT_CHANGED", variable);
+    return {
+      bytes: buffer.subarray(0, length),
+      verify: async () => {
+        const current = await openManagedPem(source, name, variable);
+        try {
+          if (!sameFile(info, current.info))
+            throw relayFailure("PROVIDER_RELAY_MOUNT_CHANGED", variable);
+        } finally {
+          await current.file.close();
+        }
+      },
+    };
+  } finally {
+    await file.close();
+  }
+}
+
 /** Shared strict preparation: filesystem and TLS validation only; no listener or network. */
 async function prepareManagedProviderRelay(env) {
   if (env.JUDGE0_URL !== CANONICAL_PROVIDER_URL)
@@ -422,7 +587,8 @@ async function prepareManagedProviderRelay(env) {
       "PROVIDER_RELAY_APPROVAL",
     );
   const config = { ...env },
-    copies = [];
+    copies = [],
+    verifications = [];
   let directory;
   try {
     directory = await mkdtemp(join(tmpdir(), "codecadence-provider-"));
@@ -435,11 +601,7 @@ async function prepareManagedProviderRelay(env) {
     await rmdir(directory);
   };
   try {
-    for (const [key, name] of [
-      ["PROVIDER_CLIENT_KEY_FILE", "provider_client_key"],
-      ["PROVIDER_CLIENT_CERT_FILE", "provider_client_cert"],
-      ["PROVIDER_SERVER_CA_FILE", "provider_server_ca"],
-    ]) {
+    for (const [key, name] of managedPemNames) {
       const source = env[key];
       const inline = env[key.replace(/_FILE$/, "_PEM")];
       if (inline)
@@ -450,29 +612,13 @@ async function prepareManagedProviderRelay(env) {
           key,
         );
       if (!source) throw relayFailure("PROVIDER_RELAY_MOUNT_REQUIRED", key);
-      if (!/^\/(?:etc|run)\/secrets\/[a-z0-9_-]+$/.test(source))
+      if (
+        source !== `/etc/secrets/${name}` &&
+        source !== `/run/secrets/${name}`
+      )
         throw relayFailure("PROVIDER_RELAY_MOUNT_PATH_INVALID", key);
-      let info, bytes;
-      try {
-        info = await lstat(source);
-      } catch (error) {
-        throw mountFailure(error, key);
-      }
-      if (info.isSymbolicLink())
-        throw relayFailure("PROVIDER_RELAY_MOUNT_SYMLINK", key);
-      if (!info.isFile())
-        throw relayFailure("PROVIDER_RELAY_MOUNT_NOT_REGULAR", key);
-      if (info.size > 65536)
-        throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", key);
-      if (info.size === 0)
-        throw relayFailure("PROVIDER_RELAY_MOUNT_EMPTY", key);
-      try {
-        bytes = await readFile(source);
-      } catch (error) {
-        throw mountFailure(error, key);
-      }
-      if (bytes.length > 65536)
-        throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", key);
+      const { bytes, verify } = await readManagedPem(source, name, key);
+      verifications.push(verify);
       const target = join(directory, name);
       try {
         await writeFile(target, bytes, {
@@ -485,6 +631,7 @@ async function prepareManagedProviderRelay(env) {
       copies.push(target);
       config[key] = target;
     }
+    for (const verify of verifications) await verify();
     configuration = await relayConfiguration(config);
     return { configuration, cleanup };
   } catch (error) {
