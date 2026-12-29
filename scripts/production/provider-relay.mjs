@@ -86,10 +86,35 @@ const relayVariables = new Set([
   "PROVIDER_CLIENT_CA_FILE",
   "PROVIDER_ALLOWED_CLIENT_CERT_SHA256",
 ]);
+function safeMountRejection(value) {
+  if (
+    !value ||
+    !["ROOT", "PARENT", "MOUNT", "TARGET_DIRECTORY", "TARGET_FILE"].includes(
+      value.stage,
+    ) ||
+    !Number.isSafeInteger(value.uid) ||
+    value.uid < 0 ||
+    !Number.isSafeInteger(value.gid) ||
+    value.gid < 0 ||
+    typeof value.mode !== "string" ||
+    !/^[0-7]{1,4}$/.test(value.mode) ||
+    typeof value.rejectedBits !== "string" ||
+    !/^[0-7]{1,4}$/.test(value.rejectedBits)
+  )
+    return undefined;
+  return Object.freeze({
+    stage: value.stage,
+    uid: value.uid,
+    gid: value.gid,
+    mode: value.mode,
+    rejectedBits: value.rejectedBits,
+  });
+}
 class ProviderRelayError extends Error {
-  constructor(code, variables = []) {
+  constructor(code, variables = [], rejectedMount) {
     super(relayReasons.has(code) ? code : "PROVIDER_RELAY_INTERNAL_ERROR");
     this.variables = variables.filter((key) => relayVariables.has(key));
+    this.rejectedMount = safeMountRejection(rejectedMount);
   }
 }
 export function providerRelayFailureDiagnostic(error) {
@@ -101,6 +126,10 @@ export function providerRelayFailureDiagnostic(error) {
     variables: Object.freeze(
       error instanceof ProviderRelayError ? [...error.variables] : [],
     ),
+    ...(error instanceof ProviderRelayError &&
+    safeMountRejection(error.rejectedMount)
+      ? { rejectedMount: safeMountRejection(error.rejectedMount) }
+      : {}),
   });
 }
 const relayFailure = (code, variable) =>
@@ -442,24 +471,40 @@ async function openManagedPem(source, name, variable) {
   const { O_RDONLY, O_DIRECTORY, O_NOFOLLOW, O_NONBLOCK } = filesystemConstants;
   const directories = [];
   let file;
-  const fail = (reason) => relayFailure("PROVIDER_RELAY_" + reason, variable);
-  const trustedDirectory = async (handle) => {
+  const fail = (reason, rejectedMount) =>
+    new ProviderRelayError(
+      "PROVIDER_RELAY_" + reason,
+      [variable],
+      rejectedMount,
+    );
+  const permissions = (stage, info, mask) => ({
+    stage,
+    uid: info.uid,
+    gid: info.gid,
+    mode: (info.mode & 0o7777).toString(8),
+    rejectedBits: (info.mode & mask).toString(8),
+  });
+  const trustedDirectory = async (handle, stage) => {
     const info = await handle.stat();
     if (!info.isDirectory() || info.uid !== 0 || ![0, 1000].includes(info.gid))
       throw fail("MOUNT_OWNERSHIP_INVALID");
-    if (info.mode & 0o022) throw fail("MOUNT_PERMISSIONS_INVALID");
+    if (info.mode & 0o022)
+      throw fail("MOUNT_PERMISSIONS_INVALID", permissions(stage, info, 0o022));
   };
   try {
     let parent = await open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
     directories.push(parent);
-    await trustedDirectory(parent);
+    await trustedDirectory(parent, "ROOT");
     for (const component of root.slice(1).split("/")) {
       parent = await open(
         `/proc/self/fd/${parent.fd}/${component}`,
         O_RDONLY | O_DIRECTORY | O_NOFOLLOW,
       );
       directories.push(parent);
-      await trustedDirectory(parent);
+      await trustedDirectory(
+        parent,
+        component === "secrets" ? "MOUNT" : "PARENT",
+      );
     }
     const mount = parent;
     let parts = [name],
@@ -499,7 +544,7 @@ async function openManagedPem(source, name, variable) {
       if (parts.length) {
         const child = await open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
         directories.push(child);
-        await trustedDirectory(child);
+        await trustedDirectory(child, "TARGET_DIRECTORY");
         if (!sameFile(info, await child.stat())) throw fail("MOUNT_CHANGED");
         parent = child;
         continue;
@@ -518,7 +563,11 @@ async function openManagedPem(source, name, variable) {
         ![0, 1000].includes(actual.gid)
       )
         throw fail("MOUNT_OWNERSHIP_INVALID");
-      if (actual.mode & 0o7027) throw fail("MOUNT_PERMISSIONS_INVALID");
+      if (actual.mode & 0o7027)
+        throw fail(
+          "MOUNT_PERMISSIONS_INVALID",
+          permissions("TARGET_FILE", actual, 0o7027),
+        );
       return { file, info: actual };
     }
     throw fail("MOUNT_LINK_CHAIN_INVALID");
@@ -638,7 +687,11 @@ async function prepareManagedProviderRelay(env) {
     configuration?.agent?.destroy();
     await cleanup();
     const detail = providerRelayFailureDiagnostic(error);
-    throw new ProviderRelayError(detail.code, detail.variables);
+    throw new ProviderRelayError(
+      detail.code,
+      detail.variables,
+      detail.rejectedMount,
+    );
   }
 }
 
@@ -662,7 +715,7 @@ async function managedTargetMetadata(source) {
             : "other",
       uid: info.uid,
       gid: info.gid,
-      mode: (info.mode & 0o777).toString(8),
+      mode: (info.mode & 0o7777).toString(8),
     };
     try {
       await access(location, filesystemConstants.R_OK);
@@ -716,7 +769,7 @@ async function managedMountMetadata(env) {
                 : "other",
           uid: info.uid,
           gid: info.gid,
-          mode: (info.mode & 0o777).toString(8),
+          mode: (info.mode & 0o7777).toString(8),
           bytes: info.size,
         });
         try {
@@ -753,6 +806,7 @@ export async function diagnoseManagedProviderRelay(env) {
   const operation = (async () => {
     const files = await managedMountMetadata(env);
     let prepared,
+      rejectedMount,
       reason = "PROVIDER_RELAY_VALIDATION_PASSED",
       variables = [];
     try {
@@ -761,6 +815,7 @@ export async function diagnoseManagedProviderRelay(env) {
       const detail = providerRelayFailureDiagnostic(error);
       reason = detail.code;
       variables = detail.variables;
+      rejectedMount = detail.rejectedMount;
     } finally {
       if (prepared) {
         prepared.configuration.agent.destroy();
@@ -772,7 +827,13 @@ export async function diagnoseManagedProviderRelay(env) {
         }
       }
     }
-    return { ...base, reason, variables, files };
+    return {
+      ...base,
+      reason,
+      variables,
+      files,
+      ...(rejectedMount ? { rejectedMount } : {}),
+    };
   })();
   try {
     return await Promise.race([
@@ -840,7 +901,11 @@ export async function startManagedProviderRelay(env) {
     if (server?.listening) await new Promise((ok) => server.close(ok));
     await cleanup();
     const detail = providerRelayFailureDiagnostic(error);
-    throw new ProviderRelayError(detail.code, detail.variables);
+    throw new ProviderRelayError(
+      detail.code,
+      detail.variables,
+      detail.rejectedMount,
+    );
   }
 }
 if (
