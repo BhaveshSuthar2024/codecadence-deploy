@@ -488,7 +488,17 @@ async function openManagedPem(source, name, variable) {
     const info = await handle.stat();
     if (!info.isDirectory() || info.uid !== 0 || ![0, 1000].includes(info.gid))
       throw fail("MOUNT_OWNERSHIP_INVALID");
-    if (info.mode & 0o022)
+    // Render projects its root-owned entries into a sticky/setgid 03777 mount.
+    // Sticky ownership prevents UID 1000 from replacing those existing entries,
+    // even on a writable volume. Every followed link/directory/file must still
+    // be root-owned; no exception applies to ancestors or target directories.
+    const renderStickyMount =
+      root === "/etc/secrets" &&
+      stage === "MOUNT" &&
+      info.uid === 0 &&
+      info.gid === 1000 &&
+      (info.mode & 0o7777) === 0o3777;
+    if (info.mode & 0o022 && !renderStickyMount)
       throw fail("MOUNT_PERMISSIONS_INVALID", permissions(stage, info, 0o022));
   };
   try {

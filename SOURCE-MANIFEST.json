@@ -1,7 +1,7 @@
 {
-  "baseCommit": "f15f0f643dd8461f2fabf236ba07f8a5b9435c1c",
-  "parentExportSha256": "c32b48413b54b1689ae1852434ad67f7d6aae852c5fa9e31e417bf778fd24e29",
-  "sha256": "3dff4e1b0f1fc71c0405c15d53b1614cc159088e7f7181f577c68b615f7850a3",
+  "baseCommit": "b8ed868873dff50a8ca798e218c06ebac9aef3e5",
+  "parentExportSha256": "3dff4e1b0f1fc71c0405c15d53b1614cc159088e7f7181f577c68b615f7850a3",
+  "sha256": "0a8ea7849dafcef099d7c75839fe61a3d9c0097403829a112161e97c6bd07821",
   "files": [
     {
       "path": ".dockerignore",
@@ -1917,7 +1917,7 @@
     },
     {
       "path": "scripts/production/provider-relay.mjs",
-      "sha256": "a1736f4148fd5f24dbb3d89425e7c5388029fff4751771f532e925db6829f302"
+      "sha256": "fff3598893abef34d922553791265bf4113271a25c0ed9c8f8df05f1799a8e7a"
     },
     {
       "path": "scripts/production/render.mjs",
