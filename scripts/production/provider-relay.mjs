@@ -5,6 +5,7 @@ import {
   readFile,
   stat,
   lstat,
+  realpath,
   access,
   mkdtemp,
   writeFile,
@@ -494,6 +495,50 @@ async function prepareManagedProviderRelay(env) {
   }
 }
 
+/** Observation only: a resolved path is never used to authorize or read a PEM. */
+async function managedTargetMetadata(source) {
+  try {
+    const location = await realpath(source);
+    // Keep logs bounded and single-line. Never serialize an arbitrary exception
+    // or a link's unvalidated raw contents, including control characters.
+    if (!/^\/[A-Za-z0-9._/-]{1,511}$/.test(location))
+      return { metadataAvailable: false, reason: "TARGET_LOCATION_REDACTED" };
+    const info = await lstat(location);
+    const target = {
+      location,
+      kind: info.isFile()
+        ? "regular"
+        : info.isDirectory()
+          ? "directory"
+          : info.isSymbolicLink()
+            ? "symlink"
+            : "other",
+      uid: info.uid,
+      gid: info.gid,
+      mode: (info.mode & 0o777).toString(8),
+    };
+    try {
+      await access(location, filesystemConstants.R_OK);
+      target.readable = true;
+    } catch {
+      target.readable = false;
+    }
+    return target;
+  } catch (error) {
+    return {
+      metadataAvailable: false,
+      reason:
+        error?.code === "ENOENT" || error?.code === "ENOTDIR"
+          ? "TARGET_MISSING"
+          : error?.code === "EACCES" || error?.code === "EPERM"
+            ? "TARGET_UNREADABLE"
+            : error?.code === "ELOOP"
+              ? "TARGET_LINK_CYCLE"
+              : "TARGET_METADATA_UNAVAILABLE",
+    };
+  }
+}
+
 /** Read-only metadata is projected explicitly. Never serialize env, PEMs or exceptions. */
 async function managedMountMetadata(env) {
   const files = [];
@@ -533,6 +578,8 @@ async function managedMountMetadata(env) {
         } catch {
           entry.readable = false;
         }
+        if (info.isSymbolicLink())
+          entry.resolvedTarget = await managedTargetMetadata(source);
       } catch (error) {
         Object.assign(entry, {
           exists:
