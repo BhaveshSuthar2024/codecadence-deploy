@@ -1,6 +1,7 @@
 {
-  "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "4d2207798bd6206dca769265eb18c580287d529f365a3e7423782ca537e95d0c",
+  "baseCommit": "34a962b04ff5a5c073d838ed77dde8d25dbd0345",
+  "parentExportSha256": "4d2207798bd6206dca769265eb18c580287d529f365a3e7423782ca537e95d0c",
+  "sha256": "0f9b0c542cd9447cc06ebb46091d93c2702cc768e50d3e0ddcbaa332ad92f817",
   "files": [
     {
       "path": ".dockerignore",
@@ -1896,7 +1897,7 @@
     },
     {
       "path": "scripts/production/managed.mjs",
-      "sha256": "e5d9d9bcc0a392638448b8e6494c52dc8020f715e75dbe7173a5800b5e79c93f"
+      "sha256": "52f23f8931ad88bda40c17a40d3e3cdbcb1588fb0a7b8595b0d01266d2a352ae"
     },
     {
       "path": "scripts/production/neon-execution-preflight.mjs",
@@ -1916,7 +1917,7 @@
     },
     {
       "path": "scripts/production/provider-relay.mjs",
-      "sha256": "a9181fc922a5c3bf9c255b337ab13cf3e7d6195e4e1580e0acb65fa28a2d49fb"
+      "sha256": "e717c4188a7ce2ffb179bd93428f1f6389c5b77fb9e7d654d41bbc652d599b3b"
     },
     {
       "path": "scripts/production/render.mjs",

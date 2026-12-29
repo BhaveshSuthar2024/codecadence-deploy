@@ -5,6 +5,7 @@ import {
   readFile,
   stat,
   lstat,
+  access,
   mkdtemp,
   writeFile,
   unlink,
@@ -16,9 +17,96 @@ import { tmpdir } from "node:os";
 import { isIP } from "node:net";
 import { checkServerIdentity, createSecureContext } from "node:tls";
 import { pathToFileURL } from "node:url";
+import { constants as filesystemConstants } from "node:fs";
 
 const allowed = /^\/(about|config_info|languages|submissions)(\/|$)/;
 export const CANONICAL_PROVIDER_URL = "http://127.0.0.1:2359";
+const relayReasons = new Set([
+  "PROVIDER_RELAY_NOT_APPROVED",
+  "PROVIDER_RELAY_MODE_INVALID",
+  "PROVIDER_RELAY_TARGET_INVALID",
+  "PROVIDER_RELAY_MTLS_REQUIRED",
+  "PROVIDER_RELAY_SECRET_SOURCE_CONFLICT",
+  "PROVIDER_RELAY_SECRET_INVALID",
+  "PROVIDER_RELAY_SECRET_PATH_INVALID",
+  "PROVIDER_RELAY_SECRET_PERMISSIONS_INVALID",
+  "PROVIDER_RELAY_CLIENT_PINS_INVALID",
+  "PROVIDER_RELAY_ORIGIN_INVALID",
+  "PROVIDER_RELAY_CANONICAL_ENDPOINT_REQUIRED",
+  "PROVIDER_RELAY_MOUNT_REQUIRED",
+  "PROVIDER_RELAY_MOUNT_PATH_INVALID",
+  "PROVIDER_RELAY_MOUNT_SYMLINK",
+  "PROVIDER_RELAY_MOUNT_NOT_REGULAR",
+  "PROVIDER_RELAY_MOUNT_MISSING",
+  "PROVIDER_RELAY_MOUNT_UNREADABLE",
+  "PROVIDER_RELAY_MOUNT_READ_FAILED",
+  "PROVIDER_RELAY_MOUNT_TOO_LARGE",
+  "PROVIDER_RELAY_MOUNT_EMPTY",
+  "PROVIDER_RELAY_INLINE_SECRET_FORBIDDEN",
+  "PROVIDER_RELAY_TEMP_DIRECTORY_FAILED",
+  "PROVIDER_RELAY_TEMP_WRITE_FAILED",
+  "PROVIDER_RELAY_PORT_IN_USE",
+  "PROVIDER_RELAY_LISTEN_FORBIDDEN",
+  "PROVIDER_RELAY_LISTEN_FAILED",
+  "PROVIDER_RELAY_CA_PEM_INVALID",
+  "PROVIDER_RELAY_CERT_PEM_INVALID",
+  "PROVIDER_RELAY_PRIVATE_KEY_INVALID",
+  "PROVIDER_RELAY_CA_NOT_CA",
+  "PROVIDER_RELAY_LEAF_IS_CA",
+  "PROVIDER_RELAY_CERT_ISSUER_MISMATCH",
+  "PROVIDER_RELAY_CERT_USAGE_INVALID",
+  "PROVIDER_RELAY_CA_NOT_YET_VALID",
+  "PROVIDER_RELAY_CA_EXPIRED",
+  "PROVIDER_RELAY_CERT_NOT_YET_VALID",
+  "PROVIDER_RELAY_CERT_EXPIRED",
+  "PROVIDER_RELAY_KEY_CERT_MISMATCH",
+  "PROVIDER_RELAY_TLS_CONTEXT_INVALID",
+  "PROVIDER_RELAY_CERTIFICATE_INVALID",
+  "PROVIDER_RELAY_STARTUP_REJECTED",
+  "PROVIDER_RELAY_INTERNAL_ERROR",
+]);
+const relayVariables = new Set([
+  "JUDGE0_URL",
+  "PROVIDER_RELAY_APPROVAL",
+  "PROVIDER_RELAY_MODE",
+  "PROVIDER_RELAY_ORIGIN",
+  "PROVIDER_CLIENT_KEY_FILE",
+  "PROVIDER_CLIENT_CERT_FILE",
+  "PROVIDER_SERVER_CA_FILE",
+  "PROVIDER_SERVER_KEY_FILE",
+  "PROVIDER_SERVER_CERT_FILE",
+  "PROVIDER_CLIENT_CA_FILE",
+  "PROVIDER_ALLOWED_CLIENT_CERT_SHA256",
+]);
+class ProviderRelayError extends Error {
+  constructor(code, variables = []) {
+    super(relayReasons.has(code) ? code : "PROVIDER_RELAY_INTERNAL_ERROR");
+    this.variables = variables.filter((key) => relayVariables.has(key));
+  }
+}
+export function providerRelayFailureDiagnostic(error) {
+  return Object.freeze({
+    code:
+      error instanceof Error && relayReasons.has(error.message)
+        ? error.message
+        : "PROVIDER_RELAY_INTERNAL_ERROR",
+    variables: Object.freeze(
+      error instanceof ProviderRelayError ? [...error.variables] : [],
+    ),
+  });
+}
+const relayFailure = (code, variable) =>
+  new ProviderRelayError(code, variable ? [variable] : []);
+function mountFailure(error, variable) {
+  return relayFailure(
+    error?.code === "ENOENT" || error?.code === "ENOTDIR"
+      ? "PROVIDER_RELAY_MOUNT_MISSING"
+      : error?.code === "EACCES" || error?.code === "EPERM"
+        ? "PROVIDER_RELAY_MOUNT_UNREADABLE"
+        : "PROVIDER_RELAY_MOUNT_READ_FAILED",
+    variable,
+  );
+}
 export function createProviderRelay({
   mode,
   tls,
@@ -230,7 +318,15 @@ export async function relayConfiguration(env) {
     };
   }
   if (mode !== "egress") throw Error("PROVIDER_RELAY_MODE_INVALID");
-  const origin = new URL(env.PROVIDER_RELAY_ORIGIN);
+  let origin;
+  try {
+    origin = new URL(env.PROVIDER_RELAY_ORIGIN);
+  } catch {
+    throw relayFailure(
+      "PROVIDER_RELAY_ORIGIN_INVALID",
+      "PROVIDER_RELAY_ORIGIN",
+    );
+  }
   if (
     origin.protocol !== "https:" ||
     origin.origin !== env.PROVIDER_RELAY_ORIGIN ||
@@ -241,7 +337,10 @@ export async function relayConfiguration(env) {
     origin.search ||
     origin.hash
   )
-    throw Error("PROVIDER_RELAY_ORIGIN_INVALID");
+    throw relayFailure(
+      "PROVIDER_RELAY_ORIGIN_INVALID",
+      "PROVIDER_RELAY_ORIGIN",
+    );
   const material = {
     key: await pem("PROVIDER_CLIENT_KEY_FILE", true),
     cert: await pem("PROVIDER_CLIENT_CERT_FILE"),
@@ -261,42 +360,75 @@ export async function relayConfiguration(env) {
   };
 }
 function validateRelayCertificate(material, usage) {
+  let ca, cert, publicKey;
   try {
-    const ca = new X509Certificate(material.ca),
-      cert = new X509Certificate(material.cert);
-    if (
-      (String(material.ca).match(/BEGIN CERTIFICATE/g) || []).length !== 1 ||
-      !ca.ca ||
-      cert.ca ||
-      !cert.verify(ca.publicKey) ||
-      !cert.keyUsage?.includes(usage) ||
-      [ca, cert].some(
-        (c) =>
-          Date.now() < Date.parse(c.validFrom) ||
-          Date.now() >= Date.parse(c.validTo),
-      ) ||
-      !createPublicKey(material.key)
-        .export({ type: "spki", format: "der" })
-        .equals(cert.publicKey.export({ type: "spki", format: "der" }))
-    )
+    if ((String(material.ca).match(/BEGIN CERTIFICATE/g) || []).length !== 1)
       throw Error();
+    ca = new X509Certificate(material.ca);
+  } catch {
+    throw relayFailure("PROVIDER_RELAY_CA_PEM_INVALID");
+  }
+  try {
+    cert = new X509Certificate(material.cert);
+  } catch {
+    throw relayFailure("PROVIDER_RELAY_CERT_PEM_INVALID");
+  }
+  try {
+    publicKey = createPublicKey(material.key);
+  } catch {
+    throw relayFailure("PROVIDER_RELAY_PRIVATE_KEY_INVALID");
+  }
+  if (!ca.ca) throw relayFailure("PROVIDER_RELAY_CA_NOT_CA");
+  if (cert.ca) throw relayFailure("PROVIDER_RELAY_LEAF_IS_CA");
+  if (!cert.verify(ca.publicKey))
+    throw relayFailure("PROVIDER_RELAY_CERT_ISSUER_MISMATCH");
+  if (!cert.keyUsage?.includes(usage))
+    throw relayFailure("PROVIDER_RELAY_CERT_USAGE_INVALID");
+  for (const [item, name] of [
+    [ca, "CA"],
+    [cert, "CERT"],
+  ]) {
+    if (Date.now() < Date.parse(item.validFrom))
+      throw relayFailure(`PROVIDER_RELAY_${name}_NOT_YET_VALID`);
+    if (Date.now() >= Date.parse(item.validTo))
+      throw relayFailure(`PROVIDER_RELAY_${name}_EXPIRED`);
+  }
+  if (
+    !publicKey
+      .export({ type: "spki", format: "der" })
+      .equals(cert.publicKey.export({ type: "spki", format: "der" }))
+  )
+    throw relayFailure("PROVIDER_RELAY_KEY_CERT_MISMATCH");
+  try {
     createSecureContext(material);
   } catch {
-    throw Error("PROVIDER_RELAY_CERTIFICATE_INVALID");
+    throw relayFailure("PROVIDER_RELAY_TLS_CONTEXT_INVALID");
   }
 }
 
-/** Render mounts are read only; copy only the three named PEM files to owned 0700/0600 storage. */
-export async function startManagedProviderRelay(env) {
-  if (
-    env.JUDGE0_URL !== CANONICAL_PROVIDER_URL ||
-    env.PROVIDER_RELAY_MODE !== "egress"
-  )
-    throw Error("PROVIDER_RELAY_CANONICAL_ENDPOINT_REQUIRED");
+/** Shared strict preparation: filesystem and TLS validation only; no listener or network. */
+async function prepareManagedProviderRelay(env) {
+  if (env.JUDGE0_URL !== CANONICAL_PROVIDER_URL)
+    throw relayFailure(
+      "PROVIDER_RELAY_CANONICAL_ENDPOINT_REQUIRED",
+      "JUDGE0_URL",
+    );
+  if (env.PROVIDER_RELAY_MODE !== "egress")
+    throw relayFailure("PROVIDER_RELAY_MODE_INVALID", "PROVIDER_RELAY_MODE");
+  if (env.PROVIDER_RELAY_APPROVAL !== "APPROVED_PRIVATE_TRANSPORT")
+    throw relayFailure(
+      "PROVIDER_RELAY_NOT_APPROVED",
+      "PROVIDER_RELAY_APPROVAL",
+    );
   const config = { ...env },
-    directory = await mkdtemp(join(tmpdir(), "codecadence-provider-")),
     copies = [];
-  let server, configuration, closing;
+  let directory;
+  try {
+    directory = await mkdtemp(join(tmpdir(), "codecadence-provider-"));
+  } catch {
+    throw relayFailure("PROVIDER_RELAY_TEMP_DIRECTORY_FAILED");
+  }
+  let configuration;
   const cleanup = async () => {
     for (const file of copies) await unlink(file);
     await rmdir(directory);
@@ -308,28 +440,194 @@ export async function startManagedProviderRelay(env) {
       ["PROVIDER_SERVER_CA_FILE", "provider_server_ca"],
     ]) {
       const source = env[key];
-      if (
-        !/^\/(?:etc|run)\/secrets\/[a-z0-9_-]+$/.test(source ?? "") ||
-        env[key.replace(/_FILE$/, "_PEM")]
-      )
-        throw Error("PROVIDER_RELAY_MOUNT_REQUIRED");
-      const info = await lstat(source);
-      if (!info.isFile() || info.size > 65536)
-        throw Error("PROVIDER_RELAY_MOUNT_INVALID");
+      const inline = env[key.replace(/_FILE$/, "_PEM")];
+      if (inline)
+        throw relayFailure(
+          source
+            ? "PROVIDER_RELAY_SECRET_SOURCE_CONFLICT"
+            : "PROVIDER_RELAY_INLINE_SECRET_FORBIDDEN",
+          key,
+        );
+      if (!source) throw relayFailure("PROVIDER_RELAY_MOUNT_REQUIRED", key);
+      if (!/^\/(?:etc|run)\/secrets\/[a-z0-9_-]+$/.test(source))
+        throw relayFailure("PROVIDER_RELAY_MOUNT_PATH_INVALID", key);
+      let info, bytes;
+      try {
+        info = await lstat(source);
+      } catch (error) {
+        throw mountFailure(error, key);
+      }
+      if (info.isSymbolicLink())
+        throw relayFailure("PROVIDER_RELAY_MOUNT_SYMLINK", key);
+      if (!info.isFile())
+        throw relayFailure("PROVIDER_RELAY_MOUNT_NOT_REGULAR", key);
+      if (info.size > 65536)
+        throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", key);
+      if (info.size === 0)
+        throw relayFailure("PROVIDER_RELAY_MOUNT_EMPTY", key);
+      try {
+        bytes = await readFile(source);
+      } catch (error) {
+        throw mountFailure(error, key);
+      }
+      if (bytes.length > 65536)
+        throw relayFailure("PROVIDER_RELAY_MOUNT_TOO_LARGE", key);
       const target = join(directory, name);
-      await writeFile(target, await readFile(source), {
-        mode: 0o600,
-        flag: "wx",
-      });
+      try {
+        await writeFile(target, bytes, {
+          mode: 0o600,
+          flag: "wx",
+        });
+      } catch {
+        throw relayFailure("PROVIDER_RELAY_TEMP_WRITE_FAILED", key);
+      }
       copies.push(target);
       config[key] = target;
     }
     configuration = await relayConfiguration(config);
+    return { configuration, cleanup };
+  } catch (error) {
+    configuration?.agent?.destroy();
+    await cleanup();
+    const detail = providerRelayFailureDiagnostic(error);
+    throw new ProviderRelayError(detail.code, detail.variables);
+  }
+}
+
+/** Read-only metadata is projected explicitly. Never serialize env, PEMs or exceptions. */
+async function managedMountMetadata(env) {
+  const files = [];
+  for (const variable of [
+    "PROVIDER_CLIENT_KEY_FILE",
+    "PROVIDER_CLIENT_CERT_FILE",
+    "PROVIDER_SERVER_CA_FILE",
+  ]) {
+    const source = env[variable];
+    const entry = {
+      variable,
+      configured: Boolean(source),
+      pathAllowed:
+        typeof source === "string" &&
+        /^\/(?:etc|run)\/secrets\/[a-z0-9_-]+$/.test(source),
+    };
+    if (entry.pathAllowed) {
+      try {
+        const info = await lstat(source);
+        Object.assign(entry, {
+          exists: true,
+          kind: info.isSymbolicLink()
+            ? "symlink"
+            : info.isFile()
+              ? "regular"
+              : info.isDirectory()
+                ? "directory"
+                : "other",
+          uid: info.uid,
+          gid: info.gid,
+          mode: (info.mode & 0o777).toString(8),
+          bytes: info.size,
+        });
+        try {
+          await access(source, filesystemConstants.R_OK);
+          entry.readable = true;
+        } catch {
+          entry.readable = false;
+        }
+      } catch (error) {
+        Object.assign(entry, {
+          exists:
+            error?.code === "ENOENT" || error?.code === "ENOTDIR"
+              ? false
+              : null,
+          metadataAvailable: false,
+        });
+      }
+    }
+    files.push(entry);
+  }
+  return files;
+}
+
+/** Once per disabled launcher invocation; intentionally cannot bind a relay or contact a service. */
+export async function diagnoseManagedProviderRelay(env) {
+  const base = {
+    type: "CODECADENCE_PROVIDER_TRANSPORT_DIAGNOSTIC",
+    uid: process.getuid?.() ?? null,
+    gid: process.getgid?.() ?? null,
+  };
+  let timer;
+  const operation = (async () => {
+    const files = await managedMountMetadata(env);
+    let prepared,
+      reason = "PROVIDER_RELAY_VALIDATION_PASSED",
+      variables = [];
+    try {
+      prepared = await prepareManagedProviderRelay(env);
+    } catch (error) {
+      const detail = providerRelayFailureDiagnostic(error);
+      reason = detail.code;
+      variables = detail.variables;
+    } finally {
+      if (prepared) {
+        prepared.configuration.agent.destroy();
+        try {
+          await prepared.cleanup();
+        } catch {
+          reason = "PROVIDER_RELAY_DIAGNOSTIC_CLEANUP_FAILED";
+          variables = [];
+        }
+      }
+    }
+    return { ...base, reason, variables, files };
+  })();
+  try {
+    return await Promise.race([
+      operation,
+      new Promise((resolve) => {
+        timer = setTimeout(
+          () =>
+            resolve({
+              ...base,
+              reason: "PROVIDER_RELAY_DIAGNOSTIC_TIMEOUT",
+              variables: [],
+              files: [],
+            }),
+          5000,
+        );
+      }),
+    ]);
+  } catch {
+    return {
+      ...base,
+      reason: "PROVIDER_RELAY_INTERNAL_ERROR",
+      variables: [],
+      files: [],
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Render mounts are read only; copy only the three named PEM files to owned 0700/0600 storage. */
+export async function startManagedProviderRelay(env) {
+  const { configuration, cleanup } = await prepareManagedProviderRelay(env);
+  let server, closing;
+  try {
     server = createProviderRelay(configuration);
     await new Promise((ok, no) => {
-      server.once("error", no);
+      const bindError = (error) =>
+        no(
+          relayFailure(
+            error.code === "EADDRINUSE"
+              ? "PROVIDER_RELAY_PORT_IN_USE"
+              : error.code === "EACCES"
+                ? "PROVIDER_RELAY_LISTEN_FORBIDDEN"
+                : "PROVIDER_RELAY_LISTEN_FAILED",
+          ),
+        );
+      server.once("error", bindError);
       server.listen(2359, "127.0.0.1", () => {
-        server.removeListener("error", no);
+        server.removeListener("error", bindError);
         ok();
       });
     });
@@ -343,11 +641,12 @@ export async function startManagedProviderRelay(env) {
           await cleanup();
         })()),
     };
-  } catch {
+  } catch (error) {
     configuration?.agent?.destroy();
     if (server?.listening) await new Promise((ok) => server.close(ok));
     await cleanup();
-    throw Error("PROVIDER_RELAY_STARTUP_REJECTED");
+    const detail = providerRelayFailureDiagnostic(error);
+    throw new ProviderRelayError(detail.code, detail.variables);
   }
 }
 if (

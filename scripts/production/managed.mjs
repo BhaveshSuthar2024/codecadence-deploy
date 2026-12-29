@@ -1,20 +1,29 @@
 // Managed hosting preparation: browse-only API, never a production activation bypass.
 import { spawn } from "node:child_process";
-import { startManagedProviderRelay } from "./provider-relay.mjs";
+import {
+  startManagedProviderRelay,
+  providerRelayFailureDiagnostic,
+  diagnoseManagedProviderRelay,
+} from "./provider-relay.mjs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 class ManagedLaunchError extends Error {
-  constructor(code, variables, message) {
+  constructor(code, variables, message, reason) {
     super(message);
     this.code = code;
     this.variables = Object.freeze(variables);
+    this.reason = reason;
   }
 }
 
 export function managedFailureDiagnostic(error) {
   return error instanceof ManagedLaunchError
-    ? { code: error.code, variables: error.variables }
+    ? {
+        code: error.code,
+        variables: error.variables,
+        ...(error.reason ? { reason: error.reason } : {}),
+      }
     : { code: "MANAGED_LAUNCH_INTERNAL_ERROR", variables: [] };
 }
 
@@ -192,21 +201,34 @@ export function managedLaunch(role, env) {
 export async function launchManaged(role, env, spawnChild = spawn) {
   const args = managedLaunch(role, env);
   let transport;
+  if (env.RUNTIME_PROFILE === "DISABLED") {
+    // Observations cannot issue runtime capabilities or block the browsing child.
+    try {
+      console.log(JSON.stringify(await diagnoseManagedProviderRelay(env)));
+    } catch {
+      /* Diagnostic/logging failure is deliberately non-fatal. */
+    }
+  }
   if (env.RUNTIME_PROFILE === "PROTECTED_PRODUCTION") {
     try {
       transport = await startManagedProviderRelay(env);
-    } catch {
+    } catch (error) {
+      const detail = providerRelayFailureDiagnostic(error);
       throw new ManagedLaunchError(
         "MANAGED_PROVIDER_TRANSPORT_REJECTED",
-        [
-          "JUDGE0_URL",
-          "PROVIDER_RELAY_MODE",
-          "PROVIDER_RELAY_ORIGIN",
-          "PROVIDER_CLIENT_KEY_FILE",
-          "PROVIDER_CLIENT_CERT_FILE",
-          "PROVIDER_SERVER_CA_FILE",
-        ],
+        detail.variables.length
+          ? detail.variables
+          : [
+              "JUDGE0_URL",
+              "PROVIDER_RELAY_APPROVAL",
+              "PROVIDER_RELAY_MODE",
+              "PROVIDER_RELAY_ORIGIN",
+              "PROVIDER_CLIENT_KEY_FILE",
+              "PROVIDER_CLIENT_CERT_FILE",
+              "PROVIDER_SERVER_CA_FILE",
+            ],
         "Verified provider transport is required before protected bootstrap.",
+        detail.code,
       );
     }
   }
@@ -268,7 +290,7 @@ if (
   } catch (error) {
     const diagnostic = managedFailureDiagnostic(error);
     console.error(
-      `Managed launch blocked; code=${diagnostic.code}; variables=${diagnostic.variables.join(",") || "none"}. Configuration values withheld.`,
+      `Managed launch blocked; code=${diagnostic.code}; variables=${diagnostic.variables.join(",") || "none"}${diagnostic.reason ? "; reason=" + diagnostic.reason : ""}. Configuration values withheld.`,
     );
     process.exitCode = 1;
   }
