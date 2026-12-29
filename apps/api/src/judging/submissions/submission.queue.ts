@@ -7,6 +7,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
+import { runtimeFailureCode } from '../../config/runtime-diagnostic.js';
 import {
   ProtectedRuntimeService,
   assertRuntimePermission,
@@ -109,10 +110,12 @@ export function createSubmissionQueue(
     connection,
     ...(skipMetasUpdate ? { skipMetasUpdate: true } : {}),
   });
-  const onError = () => {
+  const onError = (error?: unknown) => {
     if (Date.now() - lastConnectionDiagnosticAt >= 30_000) {
       lastConnectionDiagnosticAt = Date.now();
-      new Logger('SubmissionQueue').warn('Submission queue connection failed.');
+      new Logger('SubmissionQueue').warn(
+        `Submission queue connection failed; code=${runtimeFailureCode(error)}.`,
+      );
     }
   };
   queue.on('error', onError);

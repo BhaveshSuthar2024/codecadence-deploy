@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   ServiceUnavailableException,
   type OnApplicationBootstrap,
   type BeforeApplicationShutdown,
@@ -26,6 +27,12 @@ import {
   type ApplicationRuntimeCapability,
 } from './runtime-authorization.js';
 import { validateRuntimeManifest, runtimeDigest } from './runtime-manifest.js';
+import {
+  runtimeCheck,
+  runtimeFailure,
+  runtimeFailureCode,
+  protectedStartupError,
+} from './runtime-diagnostic.js';
 import { ExecutionActivationPolicy } from './execution-activation.policy.js';
 import {
   RUNTIME_PROTOCOLS,
@@ -93,6 +100,9 @@ export class ProtectedRuntimeService
   private controlServer?: Server;
   private controlDefinitionsDigest?: string;
   private controlVerified = false;
+  private startupCheck = runtimeCheck('BOOTSTRAP');
+  private readonly startupFailures: ReturnType<typeof runtimeFailure>[] = [];
+  readonly #startupCauses: unknown[] = [];
   get requiresAdmissionFence(): boolean {
     return (
       this.snapshot.profile === 'PROTECTED_PRODUCTION' ||
@@ -559,6 +569,7 @@ export class ProtectedRuntimeService
     try {
       await boundedRuntimeOperation(
         (async () => {
+          this.startupCheck = runtimeCheck('DI_REGISTRATION');
           const expected =
             this.snapshot.role === 'API'
               ? ['run-quota', 'run-queue', 'submission-queue']
@@ -577,12 +588,15 @@ export class ProtectedRuntimeService
             throw new Error(
               'Required actual DI Redis clients are missing or unexpected.',
             );
+          this.startupCheck = runtimeCheck('MANIFEST_READ');
           const parsed: unknown = JSON.parse(
             await readFile(this.snapshot.manifestPath, 'utf8'),
           );
+          this.startupCheck = runtimeCheck('MIGRATION_DISCOVERY');
           const migrations = (await loadMigrationCatalog()).map(
             (row) => row.name,
           );
+          this.startupCheck = runtimeCheck('MANIFEST_VALIDATE');
           const manifest = validateRuntimeManifest(
             parsed,
             this.snapshot,
@@ -597,40 +611,82 @@ export class ProtectedRuntimeService
             migrations,
             [...this.redis.values()],
           );
+          this.startupCheck = runtimeCheck('RELEASE_VERIFY');
           await this.verifier.verifyRelease();
           await this.refreshAuthorization(true);
         })(),
       );
       if (this.stopped) throw new Error('Runtime startup cancelled.');
       this.initialized = true;
+      this.startupCheck = runtimeCheck('START_CONTROL');
       await this.startControl();
+      this.startupCheck = runtimeCheck('START_CONSUMERS');
       await this.startConsumers();
       this.publishReadiness();
       this.scheduleHealth();
-    } catch {
+    } catch (error) {
       this.startupState = 'DEGRADED_CLOSED';
       this.stopped = true;
       this.revokeAll();
-      throw new Error('Protected runtime startup failed closed.');
+      // Keep the public exception generic. Project codes only, never the raw
+      // exception/message/stack, manifest contents, endpoints or credentials.
+      try {
+        new Logger('ProtectedRuntime').error(
+          JSON.stringify({
+            type: 'CODECADENCE_RUNTIME_STARTUP_DIAGNOSTIC',
+            role: this.snapshot.role,
+            stage: this.startupCheck.stage,
+            code: runtimeFailureCode(error),
+            ...([
+              'RELEASE_VERIFY',
+              'DATABASE_VERIFY',
+              'REDIS_VERIFY',
+              'PROVIDER_VERIFY',
+            ].includes(this.startupCheck.stage) && this.verifier
+              ? { check: this.verifier.diagnosticCheck }
+              : {}),
+            dependencies: this.startupFailures,
+          }),
+        );
+      } catch {
+        /* Logging failure must not weaken fail-closed startup. */
+      }
+      throw protectedStartupError(error, this.#startupCauses);
     }
   }
   private async refreshAuthorization(initial: boolean): Promise<void> {
     const generation = ++this.verificationGeneration;
     const redisEpoch = this.redisEpoch;
     const verifier = this.verifier!;
+    if (initial) this.startupCheck = runtimeCheck('DATABASE_VERIFY');
     await verifier.verifyDatabase();
+    if (initial) this.startupCheck = runtimeCheck('CONTROL_VERIFY');
     await this.verifyControlState();
     let redisReady = true,
       providerReady = true;
     try {
+      if (initial) this.startupCheck = runtimeCheck('REDIS_VERIFY');
       await verifier.verifyRedis();
-    } catch {
+    } catch (error) {
+      if (initial) {
+        this.#startupCauses.push(error);
+        this.startupFailures.push(
+          runtimeFailure(verifier.diagnosticCheck, error),
+        );
+      }
       redisReady = false;
       this.revokeRedis();
     }
     try {
+      if (initial) this.startupCheck = runtimeCheck('PROVIDER_VERIFY');
       await boundedRuntimeOperation(verifier.verifyProvider());
-    } catch {
+    } catch (error) {
+      if (initial) {
+        this.#startupCauses.push(error);
+        this.startupFailures.push(
+          runtimeFailure(verifier.diagnosticCheck, error),
+        );
+      }
       providerReady = false;
       this.revokeProvider();
     }
@@ -642,6 +698,7 @@ export class ProtectedRuntimeService
         databaseOnly.has(permission) ||
         (redisReady && (redisRecovery.has(permission) || providerReady)),
     );
+    if (initial) this.startupCheck = runtimeCheck('AUTHORITY_VERIFY');
     const next = createRuntimeAuthority({
       snapshot: this.snapshot,
       database: this.database,

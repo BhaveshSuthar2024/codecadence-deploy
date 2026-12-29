@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { runtimeCheck, type RuntimeCheck } from './runtime-diagnostic.js';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -217,6 +218,10 @@ export function requiredRuntimeSchema(): RuntimeSchemaIdentity[] {
 }
 
 export class RuntimeResourceVerifier {
+  private check: RuntimeCheck = runtimeCheck('NOT_STARTED');
+  get diagnosticCheck() {
+    return this.check;
+  }
   private readonly clients = new Map<string, RuntimeRedisClient>();
   private readonly redisOptions = new Map<string, string>();
   private readonly redisSockets = new Map<string, TLSSocket | undefined>();
@@ -235,6 +240,7 @@ export class RuntimeResourceVerifier {
   ) {}
 
   async verifyDatabase(): Promise<void> {
+    this.check = runtimeCheck('POSTGRES_VERIFY');
     const driver = this.database.driver;
     const pool = (driver as unknown as { master?: unknown })?.master;
     const optionsDigest = runtimeDigest(this.database.options);
@@ -399,6 +405,7 @@ export class RuntimeResourceVerifier {
       throw new Error('Verified database binding changed.');
   }
   async verifyRedis(): Promise<void> {
+    this.check = runtimeCheck('REDIS_PINS');
     const config = runtimeEnvironment(this.snapshot),
       pin = this.manifest.verification?.redis;
     if (
@@ -416,7 +423,9 @@ export class RuntimeResourceVerifier {
     )
       throw new Error('Redis manifest transport agreement failed.');
     for (const registration of this.registrations) {
+      this.check = runtimeCheck('REDIS_CLIENT_READY', registration.name);
       const client = await boundedRuntimeOperation(registration.client());
+      this.check = runtimeCheck('REDIS_CLIENT_OPTIONS', registration.name);
       const options = client.options;
       if (
         options.host !== config.EXECUTION_REDIS_HOST ||
@@ -436,10 +445,14 @@ export class RuntimeResourceVerifier {
         this.clients.get(registration.name) !== client
       )
         throw new Error('DI Redis client identity changed.');
-      if (client.status === 'wait')
+      if (client.status === 'wait') {
+        this.check = runtimeCheck('REDIS_CONNECT', registration.name);
         await boundedRuntimeOperation(client.connect());
+      }
+      this.check = runtimeCheck('REDIS_TLS_SOCKET', registration.name);
       const optionsDigest = runtimeDigest(client.options);
       const socket = verifiedRedisSocket(client, expectedTransport);
+      this.check = runtimeCheck('REDIS_IDENTITY_COMMANDS', registration.name);
       const [marker, info, username] = await boundedRuntimeOperation(
         Promise.all([
           client.get(pin.markerKey),
@@ -447,6 +460,7 @@ export class RuntimeResourceVerifier {
           client.call('ACL', 'WHOAMI'),
         ]),
       );
+      this.check = runtimeCheck('REDIS_IDENTITY_COMPARE', registration.name);
       if (
         client.options !== options ||
         optionsDigest !== runtimeDigest(client.options) ||
@@ -486,6 +500,7 @@ export class RuntimeResourceVerifier {
     }
   }
   async verifyRelease(): Promise<void> {
+    this.check = runtimeCheck('RELEASE_VERIFY');
     const pins = this.manifest.verification;
     if (
       !pins ||
@@ -504,6 +519,7 @@ export class RuntimeResourceVerifier {
       throw new Error('Invalid runtime artifact file contract.');
   }
   async verifyProvider(): Promise<void> {
+    this.check = runtimeCheck('PROVIDER_METADATA');
     const config = runtimeEnvironment(this.snapshot),
       pins = this.manifest.verification?.provider;
     if (!pins) throw new Error('Provider verification pins required.');
@@ -539,6 +555,7 @@ export class RuntimeResourceVerifier {
         >;
       }),
     );
+    this.check = runtimeCheck('PROVIDER_IDENTITY_COMPARE');
     if (
       responses[0].version !== pins.version ||
       runtimeDigest(responses[1]) !== pins.configurationDigest ||

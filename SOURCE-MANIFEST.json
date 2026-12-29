@@ -1,7 +1,6 @@
 {
-  "baseCommit": "b8ed868873dff50a8ca798e218c06ebac9aef3e5",
-  "parentExportSha256": "3dff4e1b0f1fc71c0405c15d53b1614cc159088e7f7181f577c68b615f7850a3",
-  "sha256": "0a8ea7849dafcef099d7c75839fe61a3d9c0097403829a112161e97c6bd07821",
+  "baseCommit": "818b7160189fdebef3481dc5dcc5a1925310149c",
+  "sha256": "5ef072fa29c6cdfc044489b7632895324a33f19be5885e156019d7a6bc61bf10",
   "files": [
     {
       "path": ".dockerignore",
@@ -265,7 +264,7 @@
     },
     {
       "path": "apps/api/src/config/protected-runtime.service.ts",
-      "sha256": "dc3ea530ba49f80df86d79a6a2bf19681015bd43546ca6d2ed7b98f53a7963fb"
+      "sha256": "f24d823f7f301efe89b9f9d8cb3b5b067498abdcff54d8357d4f5d7b565a7b71"
     },
     {
       "path": "apps/api/src/config/redis-transport.ts",
@@ -288,6 +287,10 @@
       "sha256": "9acc1b09163482541a11dc1a599bd93e10c396824b18d9702afc2bce5fd8e46f"
     },
     {
+      "path": "apps/api/src/config/runtime-diagnostic.ts",
+      "sha256": "42a2861c34bbfdd2257caa163e4e2332dea23590ed1bee9be157de5f4485e173"
+    },
+    {
       "path": "apps/api/src/config/runtime-manifest.ts",
       "sha256": "bf6d7481de4c3b4aa048dfbeca84f26b32b7cc0696a40d341560a153c8aab74d"
     },
@@ -301,7 +304,7 @@
     },
     {
       "path": "apps/api/src/config/runtime-resource.verifier.ts",
-      "sha256": "b48755453d27f001ffa7ec9b82aa5f96b3b9a7057dc16d160502afec453aa026"
+      "sha256": "de726c51925015d103ec718e267ec60ef41c16dac4892e6168575e23094e0c82"
     },
     {
       "path": "apps/api/src/credentials/credentials.module.ts",
@@ -625,7 +628,7 @@
     },
     {
       "path": "apps/api/src/judging/submissions/submission.queue.ts",
-      "sha256": "408640e43c6102024e83fa3f406c675d62c984ce3d8b6c3102eb6fb4a90aef3c"
+      "sha256": "0506c84b998563e6f57eee14a5a15186d2629ce93216f9a72c7b11084a04d572"
     },
     {
       "path": "apps/api/src/judging/submissions/submission.scheduler.ts",
@@ -1769,7 +1772,7 @@
     },
     {
       "path": "infrastructure/production/Dockerfile.api",
-      "sha256": "3c2ad8d421e22861a81a812b402efbbe96f8e35d13b3038a3027e54a7e07081c"
+      "sha256": "2bd5f9395a5be376680f858b62da8584ddefe46b0c00aa6056fafa46e9823c1f"
     },
     {
       "path": "infrastructure/production/Dockerfile.web",
@@ -1881,7 +1884,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "7c233b04c2517503874e1f44ff04b42c5d853dacb4047da432443f1bd96c3a15"
+      "sha256": "9e9e4a9f336c2854f6e932bf7e0c83da958af61a9e4bc3513e861f23475264a7"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",
@@ -1890,6 +1893,10 @@
     {
       "path": "scripts/production/maintenance.mjs",
       "sha256": "2f14954836cb81524207b1b9700be22861274166fee3340792cb56a6aa6185d1"
+    },
+    {
+      "path": "scripts/production/managed-preflight.mjs",
+      "sha256": "144a031cbd31aeec092ec6482c949484faaedb86b2f893b2ed43bb5086237e6c"
     },
     {
       "path": "scripts/production/managed-web-check.mjs",
@@ -1906,6 +1913,10 @@
     {
       "path": "scripts/production/preflight.mjs",
       "sha256": "d87798f2749a8718637250edbd28a9cb68c860bfbd380eb0d6ae889a2ea43c38"
+    },
+    {
+      "path": "scripts/production/prepare-managed-rollout.mjs",
+      "sha256": "a6817ed181443ee3d504c5f7e29e01d03dbc1588508d9fca5503ebfab78fe72c"
     },
     {
       "path": "scripts/production/provider-preflight.mjs",
