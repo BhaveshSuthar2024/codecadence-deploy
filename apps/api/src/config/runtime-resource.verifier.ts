@@ -54,8 +54,20 @@ export interface RedisRuntimeRegistration {
   readonly name: string;
   readonly client: () => Promise<RuntimeRedisClient>;
 }
-export function runtimeConnectionName(snapshot: RuntimeConfiguration): string {
+export function runtimeConnectionName(
+  snapshot: Pick<RuntimeConfiguration, 'releaseId' | 'cutoverEpoch' | 'role'>,
+): string {
   return `cc:${runtimeDigest([snapshot.releaseId, snapshot.cutoverEpoch, RUNTIME_PROTOCOLS]).slice(0, 24)}:${snapshot.role}`;
+}
+/** Shared by the verifier and the operator's read-only transition preflight. */
+export const RUNTIME_DATABASE_CLIENTS_QUERY = `SELECT application_name FROM pg_stat_activity WHERE datname=current_database()
+        AND backend_type='client backend' AND pid<>pg_backend_pid()`;
+export function runtimeCompatibleDatabaseConnectionNames(
+  snapshot: Pick<RuntimeConfiguration, 'releaseId' | 'cutoverEpoch'>,
+): readonly string[] {
+  return (['API', 'RUN_WORKER', 'SUBMISSION_WORKER'] as const).map((role) =>
+    runtimeConnectionName({ ...snapshot, role }),
+  );
 }
 export async function boundedRuntimeOperation<T>(
   operation: Promise<T>,
@@ -249,12 +261,16 @@ export class RuntimeResourceVerifier {
     const config = runtimeEnvironment(this.snapshot);
     const pins = this.manifest.verification;
     if (!pins) throw new Error('Runtime verification pins required.');
+    this.check = runtimeCheck('POSTGRES_TRANSACTION_BEGIN');
     await boundedRuntimeOperation(
       this.database.transaction(async (manager) => {
+        this.check = runtimeCheck('POSTGRES_READ_ONLY');
         await manager.query('SET TRANSACTION READ ONLY');
+        this.check = runtimeCheck('POSTGRES_TIMEOUT_SETTINGS');
         await manager.query(
           "SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true)",
         );
+        this.check = runtimeCheck('POSTGRES_IDENTITY_QUERY');
         const [identity] =
           await manager.query(`SELECT current_database() AS database,current_user AS role,
         inet_server_addr()::text AS address,inet_server_port() AS port,
@@ -262,6 +278,7 @@ export class RuntimeResourceVerifier {
         (SELECT system_identifier::text FROM pg_control_system()) AS system_identifier,
         current_setting('application_name') AS application_name`);
         const expected = pins.postgres;
+        this.check = runtimeCheck('POSTGRES_IDENTITY_COMPARE');
         if (
           !identity ||
           identity.database !== config.DB_NAME ||
@@ -279,6 +296,7 @@ export class RuntimeResourceVerifier {
           this.snapshot.profile === 'PROTECTED_PRODUCTION' ||
           Boolean(expected.receiptReaderDefinitionSha256);
         if (useReceiptReader) {
+          this.check = runtimeCheck('POSTGRES_RECEIPT_READER_QUERY');
           const [reader] = await manager.query(
             `SELECT pg_get_functiondef(p.oid) AS definition,r.rolname AS owner,p.prosecdef AS definer,p.provolatile AS volatility,r.rolcanlogin AS login,r.rolsuper AS superuser,r.rolcreaterole AS create_role,r.rolcreatedb AS create_db,r.rolbypassrls AS bypass,
             has_any_column_privilege(current_user,'public.migrations','SELECT') AS direct_read,
@@ -287,6 +305,7 @@ export class RuntimeResourceVerifier {
             EXISTS(SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
             FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='cc_verification' AND p.proname='migration_receipts' AND p.pronargs=0`,
           );
+          this.check = runtimeCheck('POSTGRES_RECEIPT_READER_COMPARE');
           if (
             !reader ||
             reader.owner !== 'cc_receipt_owner' ||
@@ -311,14 +330,15 @@ export class RuntimeResourceVerifier {
           )
             throw new Error('Migration receipt reader identity mismatch.');
         }
-        assertAppliedMigrations(
-          this.migrations,
-          await manager.query(
-            useReceiptReader
-              ? 'SELECT name,timestamp FROM cc_verification.migration_receipts()'
-              : 'SELECT name,timestamp FROM public.migrations ORDER BY timestamp,id',
-          ),
+        this.check = runtimeCheck('POSTGRES_MIGRATION_RECEIPTS_QUERY');
+        const receipts = await manager.query(
+          useReceiptReader
+            ? 'SELECT name,timestamp FROM cc_verification.migration_receipts()'
+            : 'SELECT name,timestamp FROM public.migrations ORDER BY timestamp,id',
         );
+        this.check = runtimeCheck('POSTGRES_MIGRATION_RECEIPTS_COMPARE');
+        assertAppliedMigrations(this.migrations, receipts);
+        this.check = runtimeCheck('POSTGRES_SCHEMA_QUERY');
         const definitions = await manager.query(`
         SELECT 'CONSTRAINT' AS kind,t.relname AS "table",c.conname AS name,pg_get_constraintdef(c.oid) AS definition,
         (c.contype<>'f' OR NOT EXISTS(SELECT 1 FROM pg_trigger fk WHERE fk.tgconstraint=c.oid AND fk.tgenabled NOT IN ('O','A'))) AS enabled
@@ -329,6 +349,7 @@ export class RuntimeResourceVerifier {
         FROM pg_trigger g JOIN pg_class t ON t.oid=g.tgrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public' AND NOT g.tgisinternal
         UNION ALL SELECT 'FUNCTION','functions',p.proname,pg_get_functiondef(p.oid),true
         FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prorettype='trigger'::regtype`);
+        this.check = runtimeCheck('POSTGRES_SCHEMA_COMPARE');
         for (const required of requiredRuntimeSchema()) {
           const pin = pins.constraints.filter(
             (row) =>
@@ -351,19 +372,20 @@ export class RuntimeResourceVerifier {
           )
             throw new Error('Required runtime schema definition mismatch.');
         }
-        const processes =
-          await manager.query(`SELECT application_name FROM pg_stat_activity WHERE datname=current_database()
-        AND backend_type='client backend' AND pid<>pg_backend_pid()`);
-        const prefix = `cc:${runtimeDigest([this.snapshot.releaseId, this.snapshot.cutoverEpoch, RUNTIME_PROTOCOLS]).slice(0, 24)}:`;
+        this.check = runtimeCheck('POSTGRES_CLIENTS_QUERY');
+        const processes = await manager.query(RUNTIME_DATABASE_CLIENTS_QUERY);
+        const compatible = runtimeCompatibleDatabaseConnectionNames(
+          this.snapshot,
+        );
+        this.check = runtimeCheck('POSTGRES_CLIENTS_COMPARE');
         if (
           processes.some(
             (row: { application_name: string }) =>
-              !['API', 'RUN_WORKER', 'SUBMISSION_WORKER'].some(
-                (role) => row.application_name === prefix + role,
-              ),
+              !compatible.includes(row.application_name),
           )
         )
           throw new Error('Incompatible database client process exists.');
+        this.check = runtimeCheck('POSTGRES_CUTOVER_QUERY');
         const [counts] = await manager.query(`SELECT
         (SELECT count(*)::int FROM submissions s WHERE status<>'COMPLETED' AND NOT EXISTS
           (SELECT 1 FROM submission_quota_state q WHERE q.user_id=s.user_id AND q.outstanding_submission_id=s.id)) AS historical,
@@ -371,6 +393,7 @@ export class RuntimeResourceVerifier {
           WHERE q.outstanding_submission_id IS NOT NULL AND (s.id IS NULL OR s.status='COMPLETED')) AS conflicts,
         (SELECT count(*)::int FROM submissions) AS submissions,
         (SELECT count(*)::int FROM execution_lifecycles) AS executions`);
+        this.check = runtimeCheck('POSTGRES_CUTOVER_COMPARE');
         if (
           counts.historical !== 0 ||
           counts.conflicts !== 0 ||
@@ -383,6 +406,7 @@ export class RuntimeResourceVerifier {
           );
       }),
     );
+    this.check = runtimeCheck('POSTGRES_BINDING_COMPARE');
     if (
       driver !== this.database.driver ||
       pool !==

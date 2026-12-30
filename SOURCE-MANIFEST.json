@@ -1,6 +1,6 @@
 {
-  "baseCommit": "818b7160189fdebef3481dc5dcc5a1925310149c",
-  "sha256": "5ef072fa29c6cdfc044489b7632895324a33f19be5885e156019d7a6bc61bf10",
+  "baseCommit": "326c68407bb48e0c4ea6f99ce15f7420a8b3d7bf",
+  "sha256": "71f39fa94c71c2b521680ba236d125918d9d362021a325af4add23632aec1dfb",
   "files": [
     {
       "path": ".dockerignore",
@@ -288,7 +288,7 @@
     },
     {
       "path": "apps/api/src/config/runtime-diagnostic.ts",
-      "sha256": "42a2861c34bbfdd2257caa163e4e2332dea23590ed1bee9be157de5f4485e173"
+      "sha256": "a4f3fb74ef05e4781f19d148d5832ee0274fd2c050bfe69ccbfa40e17fdd2294"
     },
     {
       "path": "apps/api/src/config/runtime-manifest.ts",
@@ -304,7 +304,7 @@
     },
     {
       "path": "apps/api/src/config/runtime-resource.verifier.ts",
-      "sha256": "de726c51925015d103ec718e267ec60ef41c16dac4892e6168575e23094e0c82"
+      "sha256": "26ce1e55410a931631219a05476720bff6ccd861901b2f43050167d1b15bd9a9"
     },
     {
       "path": "apps/api/src/credentials/credentials.module.ts",
@@ -1772,7 +1772,7 @@
     },
     {
       "path": "infrastructure/production/Dockerfile.api",
-      "sha256": "2bd5f9395a5be376680f858b62da8584ddefe46b0c00aa6056fafa46e9823c1f"
+      "sha256": "b4f911e76133e91c223d2574f4cfb57b80d8d703cad0f8be4be650878c4ad7fe"
     },
     {
       "path": "infrastructure/production/Dockerfile.web",
@@ -1909,6 +1909,10 @@
     {
       "path": "scripts/production/neon-execution-preflight.mjs",
       "sha256": "23ca3654473437dcabdfcc4f34e3b59776cbe043bfb94a4cdf8508759581a861"
+    },
+    {
+      "path": "scripts/production/postgres-mode-transition.mjs",
+      "sha256": "acce2374cf5f1f92623ba4464085ec86126479f6060ead59c83b158e0f9f6ecb"
     },
     {
       "path": "scripts/production/preflight.mjs",
