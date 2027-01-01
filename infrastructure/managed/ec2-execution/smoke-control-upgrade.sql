@@ -1,5 +1,7 @@
 -- Explicit owner-only forward upgrade of control schema V1. Never startup DDL.
 -- Run only after the existing identity preflight, with execution CLOSED/drained.
+-- Fail the operator process on any SQL error, including a target mismatch.
+\set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout='3000';
 SET LOCAL statement_timeout='10000';
@@ -11,7 +13,7 @@ SELECT (SELECT oid::text FROM pg_database WHERE datname=current_database())=:'ex
  AND current_setting('server_version_num')::int BETWEEN 160000 AND 169999 AS target_ok \gset
 \if :target_ok
 \else
-  \quit 1
+  DO $$ BEGIN RAISE EXCEPTION 'SMOKE_UPGRADE_TARGET_MISMATCH'; END $$;
 \endif
 SET LOCAL ROLE cc_control_owner;
 -- Serialize the closed/drained precondition with every existing control writer.

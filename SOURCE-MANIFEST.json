@@ -1,6 +1,6 @@
 {
   "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
-  "sha256": "0ba8aecc0c0eb8b691b21ed4fe79202183635d2788d5916a47fd10179608a434",
+  "sha256": "f2891817614c64c8d8b1c758db5c06287fe0159e637ff2fcc177cf6a2dbf39d2",
   "files": [
     {
       "path": ".dockerignore",
@@ -1672,7 +1672,7 @@
     },
     {
       "path": "infrastructure/managed/ec2-execution/PRODUCTION-SMOKE.md",
-      "sha256": "ae10c94caa46941c44fd1ea7f4661ad86438a858519f9d14a76bf0640a445707"
+      "sha256": "08b74a9e21ce090baa41a80f29463b38321aaf569d2a74e7b5d3ab933d746dee"
     },
     {
       "path": "infrastructure/managed/ec2-execution/provider-relay.env.example",
@@ -1696,7 +1696,7 @@
     },
     {
       "path": "infrastructure/managed/ec2-execution/smoke-control-upgrade.sql",
-      "sha256": "74dd39ad86d2bf447e8c24dd34bb9f255bafa86d7a22a32924789ed0b120590f"
+      "sha256": "7caafc5f71b1336fbdde0b56cb0ea75a7a2ada0df89f9363a24eeca7b8fa23f2"
     },
     {
       "path": "infrastructure/managed/ec2-execution/smoke-policy.example.json",

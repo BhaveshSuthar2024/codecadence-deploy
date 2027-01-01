@@ -134,6 +134,28 @@ CLOSED epochs and settled flights first. The transaction locks both control
 tables before rechecking those conditions, serializing the upgrade with control
 writers. Do not execute it remotely in this phase.
 
+The owner command uses `psql` error exit status, never printed-error matching.
+Supply connection/TLS credentials and the three expected identity values through
+the approved private environment, not command arguments. After the backup and
+identity/closure preflights, the separately authorized PowerShell command is:
+
+```powershell
+& psql -X -q -A -t -v ON_ERROR_STOP=1 -f .\infrastructure\managed\ec2-execution\smoke-control-upgrade.sql
+if ($LASTEXITCODE -ne 0) {
+    throw 'SMOKE_OWNER_UPGRADE_FAILED'
+}
+# Only now perform post-upgrade verification. Do not continue after an error.
+```
+
+The file also sets `ON_ERROR_STOP` itself. A target mismatch raises the sanitized
+SQL exception `SMOKE_UPGRADE_TARGET_MISMATCH` inside the transaction; it does not
+use `\quit 1`, whose argument is ignored by psql 16. SQL/permission/lock failures
+abort before COMMIT and roll back when the failed connection closes. Repeat
+invocation is an error and must stop the operator sequence; do not add `IF NOT
+EXISTS` or reset durable slots. On an ambiguous connection loss around COMMIT,
+inspect persisted state before any retry: failure exit alone cannot prove that
+the server did not commit. Keep admission closed throughout recovery.
+
 It creates three tables (`smoke_authorizations`, `smoke_commands`, `smoke_slots`)
 and four SECURITY DEFINER operations (`smoke_activate`, `smoke_enter`,
 `smoke_status` and `smoke_work`). `cc_control_owner` remains NOLOGIN and unprivileged. `cc_app`
