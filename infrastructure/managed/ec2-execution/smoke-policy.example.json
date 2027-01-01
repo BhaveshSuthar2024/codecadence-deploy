@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "accountId": "<APPROVED_IMMUTABLE_INTERNAL_USER_UUID>",
+  "notAfter": "<SESSION_TESTING_CUTOFF_UNIX_MILLISECONDS>",
+  "actions": ["RUN", "SUBMIT"],
+  "peers": [
+    {
+      "role": "API",
+      "launchId": "<FRESH_API_LAUNCH_UUID>",
+      "key": "<API_CONTROL_KEY>"
+    },
+    {
+      "role": "RUN_WORKER",
+      "launchId": "<FRESH_RUN_WORKER_LAUNCH_UUID>",
+      "key": "<RUN_WORKER_CONTROL_KEY>"
+    },
+    {
+      "role": "SUBMISSION_WORKER",
+      "launchId": "<FRESH_SUBMIT_WORKER_LAUNCH_UUID>",
+      "key": "<SUBMIT_WORKER_CONTROL_KEY>"
+    }
+  ]
+}

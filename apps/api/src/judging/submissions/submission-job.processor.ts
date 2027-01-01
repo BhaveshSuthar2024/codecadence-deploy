@@ -77,6 +77,8 @@ export class SubmissionJobProcessor {
     if (!this.implementation)
       throw new UnrecoverableError('Submission processing is unavailable.');
     const infrastructureVersion = this.infrastructureVersion;
+    if (this.runtimeAuthorization)
+      await this.runtimeAuthorization.assertSmokeSubmission(delivery.id);
     const acquisition = await this.persistence.claimDelivery(delivery);
     // Shutdown or a Redis disconnect may happen while PostgreSQL is granting the claim.
     // Preserve that durable claim for recovery, without starting new processing.
@@ -186,6 +188,9 @@ export class SubmissionJobProcessor {
         signal: abort.signal,
         confirmAuthority,
         authorizeProviderIntent: async (attemptId) => {
+          await this.runtimeAuthorization?.assertSmokeSubmission(
+            claim.submissionId,
+          );
           if (!(await confirmAuthority())) return { kind: 'STALE_OWNER' };
           const intent = await this.persistence.authorizeProviderIntent(
             claim,

@@ -1,4 +1,5 @@
 import { RUNTIME_PROFILES, type RuntimeProfile } from './runtime-contracts.js';
+import { isAbsolute } from 'node:path';
 
 const runtimeKeys = new Set([
   'RUNTIME_PROFILE',
@@ -60,6 +61,29 @@ export function validateRuntimeProfileSelection(
   if (!RUNTIME_PROFILES.includes(profile as RuntimeProfile))
     throw new Error('Invalid RUNTIME_PROFILE.');
   for (const key of applicationFlags) runtimeFlag(input[key], key);
+  const smoke = input.EXECUTION_SMOKE_POLICY_FILE;
+  if (
+    smoke !== undefined &&
+    (typeof smoke !== 'string' ||
+      !isAbsolute(smoke) ||
+      profile !== 'PROTECTED_PRODUCTION' ||
+      !/^[a-f0-9]{64}$/.test(String(input.EXECUTION_CONTROL_KEY ?? '')))
+  )
+    throw new Error('Invalid production smoke configuration.');
+  if (
+    smoke &&
+    (!runtimeFlag(
+      input.RUN_CODE_ADMISSION_ENABLED,
+      'RUN_CODE_ADMISSION_ENABLED',
+    ) ||
+      !runtimeFlag(
+        input.SUBMISSION_ADMISSION_ENABLED,
+        'SUBMISSION_ADMISSION_ENABLED',
+      ))
+  )
+    throw new Error(
+      'Production smoke requires both explicit admission ceilings.',
+    );
   if (
     input.NODE_ENV !== 'test' &&
     testOnlyKeys.some((key) => input[key] !== undefined && input[key] !== '')
@@ -130,8 +154,9 @@ export function validateRuntimeProfileSelection(
     )
   )
     if (
-      profile !== 'PROTECTED_LOCAL' ||
-      !/^codecadence_local_[a-f0-9]{32}$/.test(String(input.DB_NAME ?? ''))
+      !(profile === 'PROTECTED_PRODUCTION' && smoke) &&
+      (profile !== 'PROTECTED_LOCAL' ||
+        !/^codecadence_local_[a-f0-9]{32}$/.test(String(input.DB_NAME ?? '')))
     )
       throw new Error(
         'Application admission requires a dedicated protected-local database; existing application resources remain closed.',

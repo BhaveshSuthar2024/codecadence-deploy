@@ -91,6 +91,9 @@ export interface RuntimePolicy {
 /** Declarative input only. A manifest is never an authorization capability. */
 export interface RuntimeManifest {
   readonly version: 2;
+  /** Opt-in API smoke policy digest; private policy/account/peer keys are never public. */
+  readonly operatorSmokePolicySha256?: string;
+  readonly operatorSmokeSchemaSha256?: string;
   readonly profile: Exclude<RuntimeProfile, 'DISABLED'>;
   readonly role: RuntimeRole;
   readonly releaseId: string;

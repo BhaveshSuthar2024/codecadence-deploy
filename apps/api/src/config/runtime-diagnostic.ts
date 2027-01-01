@@ -105,6 +105,15 @@ const clients = new Set([
   'submission-worker',
   'submission-worker-blocking',
 ]);
+for (const code of [
+  'SMOKE_POLICY_REJECTED',
+  'SMOKE_POLICY_MOUNT_REJECTED',
+  'SMOKE_POLICY_MOUNT_CHANGED',
+  'SMOKE_POLICY_KEY_MISMATCH',
+  'SMOKE_SCHEMA_MISMATCH',
+  'SMOKE_PRIVILEGES_REJECTED',
+])
+  messages.set(code, code);
 export type RuntimeCheck = Readonly<{ stage: string; client?: string }>;
 export function runtimeCheck(stage: string, client?: string): RuntimeCheck {
   return Object.freeze({

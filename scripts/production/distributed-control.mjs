@@ -28,6 +28,8 @@ const sign = (key, role, method, action, time, nonce, body) => {
     )
     .digest("hex");
 };
+// Shared existing MAC format for the separately authenticated smoke operator CLI.
+export const controlMac = sign;
 export function validateControlConfig(config) {
   if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0")
     throw Error("CONTROL_TLS_VERIFICATION_REQUIRED");

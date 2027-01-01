@@ -114,11 +114,15 @@ export async function exportSource(root, destination) {
     "apps/api/src/config/distributed-admission.ts",
     "apps/api/src/config/execution-control.controller.ts",
     "apps/api/src/judging/execution/execution-enqueue.service.ts",
+    "apps/api/src/judging/execution/protected-execution.worker.ts",
     "apps/api/src/judging/submissions/submission-creation.service.ts",
+    "apps/api/src/judging/submissions/submission-job.processor.ts",
     "apps/api/src/judging/submissions/submission.queue.ts",
     "apps/api/src/config/runtime-manifest.ts",
     "apps/api/src/config/runtime-contracts.ts",
     "apps/api/src/config/runtime-authorization.ts",
+    "apps/api/src/config/runtime-profile.validation.ts",
+    "apps/api/src/config/production-smoke.ts",
     "apps/api/src/config/execution-integration-preflight.ts",
     "apps/api/src/common/rate-limiting/rate-limit.module.ts",
     "apps/api/database/data-source.ts",
@@ -157,6 +161,14 @@ export async function exportSource(root, destination) {
   for (const name of await readdir(
     join(root, "infrastructure/managed/ec2-execution"),
   )) {
+    if (
+      [
+        "PRODUCTION-SMOKE.md",
+        "smoke-control-upgrade.sql",
+        "smoke-policy.example.json",
+      ].includes(name)
+    )
+      overlay.push("infrastructure/managed/ec2-execution/" + name);
     if (
       /^(?:README\.md|DEPLOYMENT-REVIEW\.md|PREDEPLOY-RELEASE\.md|REGISTRY-RELEASE\.md|TRANSPORT\.md|OPERATOR-SMOKE\.md|compose\.yaml|control-schema\.sql|redis-tls-entrypoint\.sh|(?:host|worker|run-worker|submit-worker|provider-relay)\.env\.example|distributed-control\.example\.json)$/.test(
         name,

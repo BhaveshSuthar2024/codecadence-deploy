@@ -136,10 +136,40 @@ export class ExecutionEnqueueService {
         return this.queued(existing.execution_id);
       assertRuntimePermission(this.runtime, 'RUN_ADMIT');
     }
-    if (this.runtime?.requiresAdmissionFence)
-      return this.runtime.withAdmission('RUN', () =>
-        this.startNew(request, ownerUserId, idempotencyKey),
-      );
+    if (this.runtime?.requiresAdmissionFence) {
+      try {
+        return await this.runtime.withAdmission(
+          'RUN',
+          () => this.startNew(request, ownerUserId, idempotencyKey),
+          { userId: ownerUserId, idempotencyKey },
+        );
+      } catch (error) {
+        // A competing admission may have committed since the first read. This
+        // lookup never spends another smoke slot or creates a new generation.
+        if (idempotencyKey) {
+          const replay = await this.persistence.readCommittedReplay(
+            ownerUserId,
+            idempotencyKey,
+          );
+          if (
+            replay &&
+            replay.request_fingerprint !== requestFingerprint(request)
+          )
+            throw new ExecutionIdempotencyException({
+              statusCode: 409,
+              code: 'EXECUTION_IDEMPOTENCY_CONFLICT',
+              message:
+                'This idempotency key was used with a different execution request.',
+            });
+          if (
+            replay?.state === 'ENQUEUED' &&
+            replay.request_fingerprint === requestFingerprint(request)
+          )
+            return this.queued(replay.execution_id);
+        }
+        throw error;
+      }
+    }
     return this.startNew(request, ownerUserId, idempotencyKey);
   }
   private async startNew(
@@ -159,6 +189,7 @@ export class ExecutionEnqueueService {
           reservationStartedAt: new Date(),
         },
       };
+      await this.runtime?.bindSmokeWork('RUN', attempt.dispatch.executionId);
       const keyed =
         idempotencyKey === undefined
           ? null

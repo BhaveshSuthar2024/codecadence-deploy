@@ -4,6 +4,7 @@ import {
   SUBMISSION_BUDGET_PROFILE,
   type ProcessingBudgetProfile,
 } from './submission-processing-budget.js';
+import { randomUUID } from 'node:crypto';
 import {
   SUBMISSION_WORKER_CONFIG,
   type SubmissionWorkerConfig,
@@ -137,9 +138,23 @@ export class SubmissionCreationService {
         request.idempotencyKey,
       );
       if (existing) return this.resolveExisting(existing, fingerprint);
-      return this.runtime.withAdmission('SUBMIT', () =>
-        this.createNew(request, fingerprint),
-      );
+      try {
+        return await this.runtime.withAdmission(
+          'SUBMIT',
+          () => this.createNew(request, fingerprint),
+          {
+            userId: request.ownerUserId,
+            idempotencyKey: request.idempotencyKey,
+          },
+        );
+      } catch (error) {
+        const replay = await this.findExisting(
+          request.ownerUserId,
+          request.idempotencyKey,
+        );
+        if (replay) return this.resolveExisting(replay, fingerprint);
+        throw error;
+      }
     }
     return this.createNew(request, fingerprint);
   }
@@ -147,6 +162,11 @@ export class SubmissionCreationService {
     request: CreateSubmissionRequest,
     fingerprint: string,
   ): Promise<CreateSubmissionResult> {
+    const smokeWorkId =
+      this.runtime?.snapshot.profile === 'PROTECTED_PRODUCTION'
+        ? randomUUID()
+        : undefined;
+    if (smokeWorkId) await this.runtime!.bindSmokeWork('SUBMIT', smokeWorkId);
     for (let attempt = 1; attempt <= MAX_CREATION_ATTEMPTS; attempt += 1) {
       const existing = await this.findExisting(
         request.ownerUserId,
@@ -205,6 +225,7 @@ export class SubmissionCreationService {
               request,
               fingerprint,
               quota,
+              smokeWorkId,
             );
           },
         );
@@ -249,6 +270,7 @@ export class SubmissionCreationService {
     request: CreateSubmissionRequest,
     fingerprint: string,
     quota: LockedSubmissionQuota,
+    smokeWorkId?: string,
   ): Promise<CreateSubmissionResult> {
     const problem = await this.lockProblem(manager, request.problemId);
     const language = await this.lockLanguage(manager, request.languageId);
@@ -279,6 +301,7 @@ export class SubmissionCreationService {
       createdAt.getTime() + this.config.maxProcessingDurationMs,
     );
     const submission = manager.create(Submission, {
+      ...(smokeWorkId ? { id: smokeWorkId } : {}),
       user_id: request.ownerUserId,
       problem_id: problem.id,
       language_id: language.id,

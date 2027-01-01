@@ -39,6 +39,21 @@ export function validateRuntimeManifest(
   if (!input || typeof input !== 'object' || snapshot.profile === 'DISABLED')
     throw new Error('Protected runtime manifest required.');
   const manifest = input as RuntimeManifest;
+  const smoke = runtimeEnvironment(snapshot).EXECUTION_SMOKE_POLICY_FILE;
+  if (
+    smoke &&
+    (snapshot.profile !== 'PROTECTED_PRODUCTION' ||
+      snapshot.role !== 'API' ||
+      !/^[a-f0-9]{64}$/.test(manifest.operatorSmokePolicySha256 ?? '') ||
+      !/^[a-f0-9]{64}$/.test(manifest.operatorSmokeSchemaSha256 ?? ''))
+  )
+    throw new Error('Pinned production smoke policy required.');
+  if (
+    !smoke &&
+    (manifest.operatorSmokePolicySha256 !== undefined ||
+      manifest.operatorSmokeSchemaSha256 !== undefined)
+  )
+    throw new Error('Unexpected production smoke policy.');
   const expectedTransport = redisTransport(runtimeEnvironment(snapshot));
   if (
     canonicalRuntimeJson(
@@ -62,6 +77,13 @@ export function validateRuntimeManifest(
     throw new Error('Runtime manifest identity, protocol or policy mismatch.');
   assertMigrationAgreement(expectedMigrations, manifest.migrations);
   const permissions = manifest.permissions;
+  if (
+    smoke &&
+    (!Array.isArray(permissions) ||
+      !permissions.includes('RUN_ADMIT') ||
+      !permissions.includes('SUBMIT_ADMIT'))
+  )
+    throw new Error('Invalid smoke manifest admission ceilings.');
   if (
     !Array.isArray(permissions) ||
     new Set(permissions).size !== permissions.length ||
@@ -89,6 +111,12 @@ export function validateRuntimeManifest(
     JSON.parse(
       JSON.stringify({
         version: manifest.version,
+        ...(manifest.operatorSmokePolicySha256
+          ? { operatorSmokePolicySha256: manifest.operatorSmokePolicySha256 }
+          : {}),
+        ...(manifest.operatorSmokeSchemaSha256
+          ? { operatorSmokeSchemaSha256: manifest.operatorSmokeSchemaSha256 }
+          : {}),
         profile: manifest.profile,
         role: manifest.role,
         releaseId: manifest.releaseId,

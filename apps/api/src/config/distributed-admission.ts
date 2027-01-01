@@ -1,5 +1,9 @@
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { ServiceUnavailableException, HttpException } from '@nestjs/common';
+import {
+  ServiceUnavailableException,
+  HttpException,
+  ConflictException,
+} from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 export async function controlQuery(
@@ -20,17 +24,62 @@ export async function fencedAdmission<T>(
   epoch: string,
   scope: string,
   action: 'RUN' | 'SUBMIT',
-  operation: () => Promise<T>,
+  operation: (flight: { id: string; token: string }) => Promise<T>,
+  smoke?: {
+    userId: string;
+    launchId: string;
+    activationId: string;
+    idempotencyKey: string;
+  },
+  onUncertain?: () => void,
 ): Promise<T> {
   const id = randomUUID(),
     token = randomUUID();
   try {
     await controlQuery(
       database,
-      'SELECT cc_execution_control.enter($1,$2,$3,$4,$5)',
-      [epoch, scope, id, token, action],
+      smoke
+        ? 'SELECT cc_execution_control.smoke_enter($1,$2,$3,$4,$5,$6,$7,$8,$9)'
+        : 'SELECT cc_execution_control.enter($1,$2,$3,$4,$5)',
+      [
+        epoch,
+        scope,
+        id,
+        token,
+        action,
+        ...(smoke
+          ? [
+              smoke.userId,
+              smoke.launchId,
+              smoke.activationId,
+              smoke.idempotencyKey,
+            ]
+          : []),
+      ],
     );
-  } catch {
+  } catch (error) {
+    const detail =
+      (error as { driverError?: { code?: string; message?: string } })
+        ?.driverError ?? (error as { code?: string; message?: string });
+    if (
+      smoke &&
+      detail?.code === 'P0001' &&
+      detail.message === 'SMOKE_REQUEST_IN_PROGRESS'
+    )
+      throw new ConflictException({
+        code: 'SMOKE_REQUEST_IN_PROGRESS',
+        message: 'This request is still being admitted.',
+      });
+    if (
+      smoke &&
+      !(
+        detail?.code === 'P0001' &&
+        ['SMOKE_BUDGET_EXHAUSTED', 'SMOKE_ADMISSION_CLOSED'].includes(
+          detail.message ?? '',
+        )
+      )
+    )
+      onUncertain?.();
     throw new ServiceUnavailableException({
       code: 'EXECUTION_ADMISSION_CLOSED',
       message: 'Execution admission is unavailable.',
@@ -38,7 +87,7 @@ export async function fencedAdmission<T>(
   }
   let uncertain = false;
   try {
-    return await operation();
+    return await operation({ id, token });
   } catch (error) {
     const status =
       error instanceof HttpException ? error.getStatus() : undefined;
@@ -54,11 +103,13 @@ export async function fencedAdmission<T>(
         [epoch, id, token, uncertain],
       );
     } catch {
+      onUncertain?.();
       throw new ServiceUnavailableException({
         code: 'EXECUTION_ADMISSION_UNCERTAIN',
         message: 'Admission outcome requires recovery.',
       });
     }
+    if (uncertain) onUncertain?.();
   }
 }
 export function controlSignature(

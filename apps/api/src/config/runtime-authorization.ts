@@ -21,6 +21,7 @@ import {
   validateRuntimeManifest,
 } from './runtime-manifest.js';
 import { assertMigrationAgreement } from '../../database/migration-registry.js';
+import { smokeGrant } from './production-smoke.js';
 
 /** Not a DI token and not structurally constructible. Runtime identity is checked by WeakMap. */
 declare const capabilityBrand: unique symbol;
@@ -321,6 +322,25 @@ class RuntimeAuthority {
         this.#pool
     )
       throw new Error('Runtime DataSource changed after verification.');
+    this.#state = 'ARMED';
+    this.#state = 'ACTIVE_PROTECTED';
+  }
+  activateProduction(grant: unknown): void {
+    const proof = smokeGrant(grant, this.snapshot, this.database);
+    if (
+      !['RECOVERY_ONLY', 'ACTIVE_PROTECTED'].includes(this.#state) ||
+      this.snapshot.profile !== 'PROTECTED_PRODUCTION' ||
+      this.snapshot.role !== 'API' ||
+      Date.now() < Date.parse(this.manifest.cutover.notBefore) ||
+      !this.manifest.operatorSmokePolicySha256 ||
+      proof.until > this.#expiresAt ||
+      performance.now() >= this.#expiresMonotonicAt ||
+      databaseBinding(this.database, this.snapshot) !== this.#verifiedBinding ||
+      this.database.driver !== this.#driver ||
+      (this.database.driver as unknown as { master?: unknown }).master !==
+        this.#pool
+    )
+      throw new Error('Production smoke authority unavailable.');
     this.#state = 'ARMED';
     this.#state = 'ACTIVE_PROTECTED';
   }

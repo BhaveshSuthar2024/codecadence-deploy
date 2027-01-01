@@ -61,6 +61,8 @@ export const staleAuthorizationKeys = Object.freeze([
 export function managedConfigurationSets(base, overlay) {
   const browsing = { ...base, RUNTIME_PROFILE: "DISABLED" },
     protectedEnv = { ...base, ...overlay };
+  delete browsing.EXECUTION_SMOKE_POLICY_FILE;
+  delete protectedEnv.EXECUTION_SMOKE_POLICY_FILE;
   for (const key of [...runtimeIdentityKeys, ...staleAuthorizationKeys])
     delete browsing[key];
   for (const key of staleAuthorizationKeys) delete protectedEnv[key];
@@ -77,9 +79,29 @@ export function managedConfigurationSets(base, overlay) {
   return {
     browsing,
     protected: protectedEnv,
-    removeForBrowsing: [...runtimeIdentityKeys, ...staleAuthorizationKeys],
-    removeForProtected: [...staleAuthorizationKeys],
+    removeForBrowsing: [
+      ...runtimeIdentityKeys,
+      ...staleAuthorizationKeys,
+      "EXECUTION_SMOKE_POLICY_FILE",
+    ],
+    removeForProtected: [
+      ...staleAuthorizationKeys,
+      "EXECUTION_SMOKE_POLICY_FILE",
+    ],
   };
+}
+/** Explicitly prepares ceilings only; startup remains CLOSED until signed activation. */
+export function managedSmokeConfigurationSet(base, overlay, policyFile) {
+  if (!/^\/(?:etc|run)\/secrets\/[a-zA-Z0-9_.-]+$/.test(policyFile ?? ""))
+    throw Error("SMOKE_POLICY_MOUNT_REQUIRED");
+  const sets = managedConfigurationSets(base, overlay);
+  sets.protected.EXECUTION_SMOKE_POLICY_FILE = policyFile;
+  sets.protected.RUN_CODE_ADMISSION_ENABLED = "true";
+  sets.protected.SUBMISSION_ADMISSION_ENABLED = "true";
+  sets.removeForProtected = sets.removeForProtected.filter(
+    (k) => k !== "EXECUTION_SMOKE_POLICY_FILE",
+  );
+  return sets;
 }
 
 export async function preflightManagedEnvironment(environment) {
@@ -160,8 +182,23 @@ export async function preflightManagedEnvironment(environment) {
         runtimeDigest(manifest.verification.redis.transport)
       )
         throw Error("REDIS_TRANSPORT_DISAGREEMENT");
-      if (context.snapshot.permissions.some((x) => x.endsWith("_ADMIT")))
-        throw Error("ADMISSION_NOT_CLOSED");
+      if (context.snapshot.permissions.some((x) => x.endsWith("_ADMIT"))) {
+        stage = "SMOKE_POLICY";
+        const { readSmokePolicy, validateSmokePolicy } =
+          await import("../dist/src/config/production-smoke.js");
+        if (!environment.EXECUTION_SMOKE_POLICY_FILE)
+          throw Error("ADMISSION_NOT_CLOSED");
+        const policy = validateSmokePolicy(
+          await readSmokePolicy(environment.EXECUTION_SMOKE_POLICY_FILE),
+          context.snapshot,
+          manifest.operatorSmokePolicySha256,
+        );
+        if (
+          policy.peers.find((p) => p.role === "API")?.key !==
+          environment.EXECUTION_CONTROL_KEY
+        )
+          throw Error("SMOKE_POLICY_KEY_MISMATCH");
+      }
     }
     stage = "PROVIDER_SECRET_MOUNTS";
     const diagnostic = await diagnoseManagedProviderRelay(environment);

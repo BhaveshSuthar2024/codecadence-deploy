@@ -55,8 +55,15 @@ export function managedLaunch(role, env) {
       "RUNTIME_CUTOVER_EPOCH",
       "RUNTIME_CUTOVER_AT",
     ].every((k) => Boolean(env[k])) &&
-    env.RUN_CODE_ADMISSION_ENABLED === "false" &&
-    env.SUBMISSION_ADMISSION_ENABLED === "false";
+    ([env.RUN_CODE_ADMISSION_ENABLED, env.SUBMISSION_ADMISSION_ENABLED].every(
+      (v) => v === "false",
+    ) ||
+      (env.EXECUTION_SMOKE_POLICY_FILE &&
+        /^\/(?:etc|run)\/secrets\/[a-zA-Z0-9_.-]+$/.test(
+          env.EXECUTION_SMOKE_POLICY_FILE,
+        ) &&
+        env.RUN_CODE_ADMISSION_ENABLED === "true" &&
+        env.SUBMISSION_ADMISSION_ENABLED === "true"));
   if (env.RUNTIME_PROFILE !== "DISABLED" && !closedProtected)
     throw new ManagedLaunchError(
       "MANAGED_RUNTIME_PROFILE_INVALID",
@@ -80,6 +87,10 @@ export function managedLaunch(role, env) {
     "SUBMISSION_DISPATCH_ENABLED",
     "SUBMISSION_RECONCILIATION_ENABLED",
   ]);
+  if (closedProtected && env.EXECUTION_SMOKE_POLICY_FILE) {
+    closedRecovery.add("RUN_CODE_ADMISSION_ENABLED");
+    closedRecovery.add("SUBMISSION_ADMISSION_ENABLED");
+  }
   const invalidFlags = flags
     .filter(
       (key) =>

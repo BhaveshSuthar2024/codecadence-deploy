@@ -131,6 +131,12 @@ export class ProtectedExecutionWorker {
       );
     }
     const row = admission.lifecycle;
+    await this.runtime?.assertSmokeWork(
+      'RUN',
+      identity.executionId,
+      identity.ownerUserId,
+      identity.idempotencyKey,
+    );
     if (
       row.state !== State.ENQUEUED ||
       (row.provider_phase !== Phase.NOT_SUBMITTED &&
@@ -243,6 +249,12 @@ export class ProtectedExecutionWorker {
     claim: ProtectedWorkerClaim,
     heartbeat: ClaimHeartbeat,
   ): Promise<string> {
+    await this.runtime?.assertSmokeWork(
+      'RUN',
+      claim.executionId,
+      claim.ownerUserId,
+      claim.idempotencyKey,
+    );
     const send = await this.provider.prepareSubmission(job.data.request);
     if (!(await heartbeat.refresh()))
       throw new Error('Worker heartbeat was fenced.');

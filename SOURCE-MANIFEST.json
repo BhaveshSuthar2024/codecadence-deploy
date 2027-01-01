@@ -1,6 +1,6 @@
 {
-  "baseCommit": "326c68407bb48e0c4ea6f99ce15f7420a8b3d7bf",
-  "sha256": "71f39fa94c71c2b521680ba236d125918d9d362021a325af4add23632aec1dfb",
+  "baseCommit": "3295d86c206fa611791fbe0ec40bf69ec9ac932c",
+  "sha256": "0ba8aecc0c0eb8b691b21ed4fe79202183635d2788d5916a47fd10179608a434",
   "files": [
     {
       "path": ".dockerignore",
@@ -40,7 +40,7 @@
     },
     {
       "path": "apps/api/database/migrations/1794654000000-OnboardingProfileFields.ts",
-      "sha256": "1c973271e7b8763bcbaaa368530e6d041d238021882a971c324c35222e0e0060"
+      "sha256": "a3ebddf1e63e31180ed292c059b06dd3188d875092f1e6ac471916704eb2323a"
     },
     {
       "path": "apps/api/database/migrations/1794655000000-UpdateJudge0LanguageMappings.ts",
@@ -228,7 +228,7 @@
     },
     {
       "path": "apps/api/src/config/distributed-admission.ts",
-      "sha256": "3df2d4c92fb1b7657e94d9f0096a8f98f3195dab7aa8627b04b15eadef28b83d"
+      "sha256": "aa972b055de11fb92e5bd299733cab8a703b00eb10a9d4658bd8a58dec310b11"
     },
     {
       "path": "apps/api/src/config/env.validation.ts",
@@ -244,7 +244,7 @@
     },
     {
       "path": "apps/api/src/config/execution-control.controller.ts",
-      "sha256": "8776d3fef94e67c5f8b9bec52741586e4eaa6b1a0525f72be30b246d7f11b506"
+      "sha256": "a1e7444b42a667b53d1a7e84d18c4da0d2d379a2491005b6d51cf954776aadd7"
     },
     {
       "path": "apps/api/src/config/execution-integration-preflight.ts",
@@ -259,12 +259,16 @@
       "sha256": "9ee36aab27bce5d33c4ac30acc4f9af6334b5916346dc0fc1435ae2ca9482557"
     },
     {
+      "path": "apps/api/src/config/production-smoke.ts",
+      "sha256": "95830c0b8fbc97ee1cbcd145f56ef3b37c4b7a698b99b678c9aaac9735b54c5c"
+    },
+    {
       "path": "apps/api/src/config/protected-runtime.module.ts",
       "sha256": "722cf297cc37b167e255ad6cc1a228c1a71b2127064aef5a7b284bf1f8523945"
     },
     {
       "path": "apps/api/src/config/protected-runtime.service.ts",
-      "sha256": "f24d823f7f301efe89b9f9d8cb3b5b067498abdcff54d8357d4f5d7b565a7b71"
+      "sha256": "b6cd1c95013b6d6c87e1a2c634a18654fec2c045b65b5af45761ef83ced1379b"
     },
     {
       "path": "apps/api/src/config/redis-transport.ts",
@@ -272,7 +276,7 @@
     },
     {
       "path": "apps/api/src/config/runtime-authorization.ts",
-      "sha256": "38ce118b48b3b5fac362fb1df4a6cc6e9323e42813a1eaa8f343a524215f9478"
+      "sha256": "f8c4e4e7f61ab3e748a536be91a85cfbb940f2add102bd209f944bfbb1c1d459"
     },
     {
       "path": "apps/api/src/config/runtime-bootstrap.configuration.ts",
@@ -284,19 +288,19 @@
     },
     {
       "path": "apps/api/src/config/runtime-contracts.ts",
-      "sha256": "9acc1b09163482541a11dc1a599bd93e10c396824b18d9702afc2bce5fd8e46f"
+      "sha256": "3921538b21fa8fa2f542a1a8f38b804c137fe940ef8b06ea56c2e6fc9b5ef482"
     },
     {
       "path": "apps/api/src/config/runtime-diagnostic.ts",
-      "sha256": "a4f3fb74ef05e4781f19d148d5832ee0274fd2c050bfe69ccbfa40e17fdd2294"
+      "sha256": "7f74449dbc42c9aa23b9a282aa2e11e1367ed82fce5ba804ecccddcd7a64f0d0"
     },
     {
       "path": "apps/api/src/config/runtime-manifest.ts",
-      "sha256": "bf6d7481de4c3b4aa048dfbeca84f26b32b7cc0696a40d341560a153c8aab74d"
+      "sha256": "8e3634075975f44c26ff3c08b260311d68885996b63e248cee640c079f042c18"
     },
     {
       "path": "apps/api/src/config/runtime-profile.validation.ts",
-      "sha256": "53d2357fb34a9315a38e317340e0936c57d6ec50fd3ea5637ef2269f59a62556"
+      "sha256": "9e04150088d61f50e55f1a60e5af55826c39db7565273438f481c17c9b59a387"
     },
     {
       "path": "apps/api/src/config/runtime-provider.authorization.ts",
@@ -364,7 +368,7 @@
     },
     {
       "path": "apps/api/src/judging/execution/execution-enqueue.service.ts",
-      "sha256": "e23b518b142c41c962abf3b838921c1c08cf014589f0066eab81036595331aa8"
+      "sha256": "8ec6e4fb99210f3b5e2012a5868eb213ea96e2b45cc61144fc6f4ca236ab830b"
     },
     {
       "path": "apps/api/src/judging/execution/execution-lifecycle.persistence.ts",
@@ -432,7 +436,7 @@
     },
     {
       "path": "apps/api/src/judging/execution/protected-execution.worker.ts",
-      "sha256": "786d72605a1b963e5eefbab2ff1bcb9ed20eff3753855e06054284a60bf4d5b9"
+      "sha256": "3c7b32d0c7cce25dc202c93d21b0d4d77d6ceeef5f35b6b411b8b876e2c2e757"
     },
     {
       "path": "apps/api/src/judging/judging.module.ts",
@@ -484,7 +488,7 @@
     },
     {
       "path": "apps/api/src/judging/submissions/submission-creation.service.ts",
-      "sha256": "51beb6633a847575eae9296c23e46a87bba26a2c5ac85af6284a4ae2f43e881e"
+      "sha256": "dc601e4a579a4f83a60e04fa5cd38a79c096e40295c5ce64eaba1804c97d56fd"
     },
     {
       "path": "apps/api/src/judging/submissions/submission-dispatch.config.ts",
@@ -508,7 +512,7 @@
     },
     {
       "path": "apps/api/src/judging/submissions/submission-job.processor.ts",
-      "sha256": "353caa453c53c780bd4bc855d4caffe5ee6cbc5ba291768bcf70a9c1ebe821ff"
+      "sha256": "7faf6e8c79770692c8dc82ba205e6e6f405b5dd100b6a809c95fed27d0fbf340"
     },
     {
       "path": "apps/api/src/judging/submissions/submission-judging.contract.ts",
@@ -1624,7 +1628,7 @@
     },
     {
       "path": "infrastructure/managed/api.env.example",
-      "sha256": "f37c767da824b77c48d4f26d09f34e5221aa3611a3b7f791be2cf89568de809e"
+      "sha256": "98b936f21abc2919f7b4f5ff5d54d9d5c3064ed48b89051c535f7dc905497ace"
     },
     {
       "path": "infrastructure/managed/BROWSING.md",
@@ -1667,6 +1671,10 @@
       "sha256": "78b2b8999547f684f67f1d277b6cc9fc8285d4efa4838311bbd8483f5e76bbb4"
     },
     {
+      "path": "infrastructure/managed/ec2-execution/PRODUCTION-SMOKE.md",
+      "sha256": "ae10c94caa46941c44fd1ea7f4661ad86438a858519f9d14a76bf0640a445707"
+    },
+    {
       "path": "infrastructure/managed/ec2-execution/provider-relay.env.example",
       "sha256": "1e06100a0cbf8686c89532701e1db72290d407a02d8c7242fc6f0f0cd94a0aba"
     },
@@ -1685,6 +1693,14 @@
     {
       "path": "infrastructure/managed/ec2-execution/run-worker.env.example",
       "sha256": "801e4d0bfced3a81e0d51dea6e9477ad51ec9190e364e6ae675093720bfab4fb"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/smoke-control-upgrade.sql",
+      "sha256": "74dd39ad86d2bf447e8c24dd34bb9f255bafa86d7a22a32924789ed0b120590f"
+    },
+    {
+      "path": "infrastructure/managed/ec2-execution/smoke-policy.example.json",
+      "sha256": "c7c56d8149bc6ddadfb7563031d8a4618c8c60dba2f8362504c14eaccab38775"
     },
     {
       "path": "infrastructure/managed/ec2-execution/submit-worker.env.example",
@@ -1772,7 +1788,7 @@
     },
     {
       "path": "infrastructure/production/Dockerfile.api",
-      "sha256": "b4f911e76133e91c223d2574f4cfb57b80d8d703cad0f8be4be650878c4ad7fe"
+      "sha256": "c56d1f4c614af251cd9f4657079651b2acdaf178742825bc9b2ce7ce28dd0ffb"
     },
     {
       "path": "infrastructure/production/Dockerfile.web",
@@ -1840,7 +1856,7 @@
     },
     {
       "path": "infrastructure/terraform/execution-host/main.tf",
-      "sha256": "613ed18a783d1a162feb61106b9b076d23d8cc3b775e395da3c5ff4985a5bdac"
+      "sha256": "cefdee1415b19cc2271cff6afd2f849a35fb102d4393406335210aadb9e29426"
     },
     {
       "path": "infrastructure/terraform/execution-host/registry-creation-policy.json",
@@ -1872,7 +1888,7 @@
     },
     {
       "path": "scripts/production/distributed-control.mjs",
-      "sha256": "2454ca0211c1bf2c59e80c9cee6ca421351bb13fd61e4d30814d1294a8e96111"
+      "sha256": "cd9510356968eaceda2d011cd1196ffcb8775c98a697281c11de30e521d61117"
     },
     {
       "path": "scripts/production/ec2-redis.integration.mjs",
@@ -1884,7 +1900,7 @@
     },
     {
       "path": "scripts/production/export.mjs",
-      "sha256": "9e9e4a9f336c2854f6e932bf7e0c83da958af61a9e4bc3513e861f23475264a7"
+      "sha256": "0df6a9bad55aa43fa9fe1ccf89b97b1868c49c9b1e821177cfd16175ce03949d"
     },
     {
       "path": "scripts/production/maintenance-neon.mjs",
@@ -1896,7 +1912,7 @@
     },
     {
       "path": "scripts/production/managed-preflight.mjs",
-      "sha256": "144a031cbd31aeec092ec6482c949484faaedb86b2f893b2ed43bb5086237e6c"
+      "sha256": "f3dab628617760ed60d2a128915d91968bb05cb72ad54725aba0f2bf3e1a2c68"
     },
     {
       "path": "scripts/production/managed-web-check.mjs",
@@ -1904,11 +1920,15 @@
     },
     {
       "path": "scripts/production/managed.mjs",
-      "sha256": "52f23f8931ad88bda40c17a40d3e3cdbcb1588fb0a7b8595b0d01266d2a352ae"
+      "sha256": "4a0e85bf8c44fd9b24609f4db0804b75e4c37de658a487454c23094acdd76fda"
     },
     {
       "path": "scripts/production/neon-execution-preflight.mjs",
       "sha256": "23ca3654473437dcabdfcc4f34e3b59776cbe043bfb94a4cdf8508759581a861"
+    },
+    {
+      "path": "scripts/production/operator-smoke.mjs",
+      "sha256": "51e9bb4e38b3bd05880a56cc14d2fc797a1eb9b9158bdebf9e1712031fa95fa5"
     },
     {
       "path": "scripts/production/postgres-mode-transition.mjs",
@@ -1921,6 +1941,10 @@
     {
       "path": "scripts/production/prepare-managed-rollout.mjs",
       "sha256": "a6817ed181443ee3d504c5f7e29e01d03dbc1588508d9fca5503ebfab78fe72c"
+    },
+    {
+      "path": "scripts/production/prepare-smoke-handoff.mjs",
+      "sha256": "b9e2b44a97b63a84dad4f2c90bbd74ce22122954aee596027efb392d63cf2914"
     },
     {
       "path": "scripts/production/provider-preflight.mjs",

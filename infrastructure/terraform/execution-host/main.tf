@@ -220,7 +220,10 @@ resource "aws_iam_role_policy" "execution_tunnel" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["ec2:DescribeInstances", "ec2:DescribeVolumes", "ssm:DescribeInstanceInformation", "ssm:DescribeSessions"], Resource = "*", Condition = { StringEquals = { "aws:RequestedRegion" = "ap-south-1" } } },
-      { Effect = "Allow", Action = "ssm:StartSession", Resource = "arn:aws:ec2:ap-south-1:068091562483:instance/i-0cb8b2e5473dcdb23", Condition = { Bool = { "ssm:SessionDocumentAccessCheck" = "true" } } },
+      # SSM checks the explicitly named document separately (the exact ARN below).
+      # A missing context key must not reject Port sessions; an explicit false still denies.
+      # https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html#Conditions_IfExists
+      { Effect = "Allow", Action = "ssm:StartSession", Resource = "arn:aws:ec2:ap-south-1:068091562483:instance/i-0cb8b2e5473dcdb23", Condition = { BoolIfExists = { "ssm:SessionDocumentAccessCheck" = "true" } } },
       { Effect = "Allow", Action = "ssm:StartSession", Resource = aws_ssm_document.judge0_tunnel.arn },
       { Effect = "Allow", Action = ["ssm:ResumeSession", "ssm:TerminateSession", "ssmmessages:OpenDataChannel"], Resource = "arn:aws:ssm:ap-south-1:068091562483:session/codecadence-execution-tunnel-*", Condition = { StringEquals = { "ssm:resourceTag/aws:ssmmessages:session-id" = "$${aws:userid}", "ssm:resourceTag/aws:ssmmessages:target-id" = "i-0cb8b2e5473dcdb23" } } }
     ]

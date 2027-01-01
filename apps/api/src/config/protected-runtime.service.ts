@@ -7,6 +7,15 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { readFile } from 'node:fs/promises';
+import {
+  activateSmoke,
+  smokeGrant,
+  validateSmokePolicy,
+  readSmokePolicy,
+  productionSmokeSchema,
+  type SmokePolicy,
+  type SmokeActivationRequest,
+} from './production-smoke.js';
 import { createServer, type Server } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import {
@@ -50,6 +59,8 @@ const genuineRuntimes = new WeakSet<object>();
 const admissionContexts = new AsyncLocalStorage<{
   runtime: ProtectedRuntimeService;
   action: 'RUN' | 'SUBMIT';
+  flight?: { id: string; token: string };
+  identity?: { userId: string; idempotencyKey?: string };
 }>();
 const liveAdmissionContexts = new WeakSet<object>();
 const databaseOnly = new Set<RuntimePermission>([
@@ -97,9 +108,15 @@ export class ProtectedRuntimeService
   private readonly observedClients = new WeakSet<object>();
   private refresh?: Promise<void>;
   private admissionClosed = false;
+  private smokePolicy?: SmokePolicy;
+  private smokeSchemaDigest?: string;
+  private smokeAuthorization?: object;
+  private smokeExpiry?: ReturnType<typeof setTimeout>;
+  private admissionControlGeneration = 0;
   private controlServer?: Server;
   private controlDefinitionsDigest?: string;
   private controlVerified = false;
+  private smokeWorkSupported = false;
   private startupCheck = runtimeCheck('BOOTSTRAP');
   private readonly startupFailures: ReturnType<typeof runtimeFailure>[] = [];
   readonly #startupCauses: unknown[] = [];
@@ -119,16 +136,40 @@ export class ProtectedRuntimeService
   async withAdmission<T>(
     action: 'RUN' | 'SUBMIT',
     operation: () => Promise<T>,
+    identity?: { userId: string; idempotencyKey?: string },
   ): Promise<T> {
     this.assert(action === 'RUN' ? 'RUN_ADMIT' : 'SUBMIT_ADMIT', this.database);
     if (!this.requiresAdmissionFence) return operation();
+    let smoke;
+    if (this.snapshot.profile === 'PROTECTED_PRODUCTION') {
+      const proof = smokeGrant(
+        this.smokeAuthorization,
+        this.snapshot,
+        this.database,
+      );
+      if (
+        !this.smokePolicy ||
+        identity?.userId !== this.smokePolicy.accountId ||
+        !identity.idempotencyKey ||
+        !/^[A-Za-z0-9._~-]{1,128}$/.test(identity.idempotencyKey)
+      )
+        throw new ServiceUnavailableException(
+          'Execution admission is unavailable.',
+        );
+      smoke = {
+        userId: identity.userId,
+        idempotencyKey: identity.idempotencyKey,
+        launchId: this.snapshot.launchId,
+        activationId: proof.id,
+      };
+    }
     return fencedAdmission(
       this.database,
       this.snapshot.cutoverEpoch,
       this.controlScope(),
       action,
-      async () => {
-        const context = { runtime: this, action };
+      async (flight) => {
+        const context = { runtime: this, action, flight, identity };
         liveAdmissionContexts.add(context);
         try {
           return await admissionContexts.run(context, operation);
@@ -136,10 +177,180 @@ export class ProtectedRuntimeService
           liveAdmissionContexts.delete(context);
         }
       },
+      smoke,
+      smoke ? () => this.invalidateSmoke() : undefined,
     );
   }
+  /** Bind before any attempt/quota mutation. Closure never unbinds admitted work. */
+  async bindSmokeWork(action: 'RUN' | 'SUBMIT', workId: string): Promise<void> {
+    if (this.snapshot.profile !== 'PROTECTED_PRODUCTION') return;
+    const context = admissionContexts.getStore();
+    if (
+      !context ||
+      context.runtime !== this ||
+      context.action !== action ||
+      !liveAdmissionContexts.has(context) ||
+      !context.flight ||
+      !context.identity
+    )
+      throw new Error('SMOKE_WORK_CONTEXT_REQUIRED');
+    await this.checkSmokeWork(
+      action,
+      workId,
+      context.identity.userId,
+      context.identity.idempotencyKey,
+      context.flight,
+    );
+  }
+  async assertSmokeWork(
+    action: 'RUN' | 'SUBMIT',
+    workId: string,
+    userId: string,
+    idempotencyKey: string | null | undefined,
+  ): Promise<void> {
+    if (this.snapshot.profile !== 'PROTECTED_PRODUCTION') return;
+    this.assert(
+      action === 'RUN' ? 'RUN_PROCESS' : 'SUBMIT_PROCESS',
+      this.database,
+    );
+    // A pinned V1 control schema has no smoke admission support. Smoke activation
+    // requires V2 including the work verifier; ordinary historical recovery stays valid.
+    if (!this.smokeWorkSupported) return;
+    await this.checkSmokeWork(action, workId, userId, idempotencyKey);
+  }
+  async assertSmokeSubmission(workId: string): Promise<void> {
+    if (this.snapshot.profile !== 'PROTECTED_PRODUCTION') return;
+    this.assert('SUBMIT_PROCESS', this.database);
+    if (!this.smokeWorkSupported) return;
+    const [row] = await this.database.query(
+      'SELECT user_id,idempotency_key FROM submissions WHERE id=$1',
+      [workId],
+    );
+    if (!row) throw new Error('SMOKE_WORK_REJECTED');
+    await this.assertSmokeWork(
+      'SUBMIT',
+      workId,
+      row.user_id,
+      row.idempotency_key,
+    );
+  }
+  private async checkSmokeWork(
+    action: 'RUN' | 'SUBMIT',
+    workId: string,
+    userId: string,
+    key: string | null | undefined,
+    flight?: { id: string; token: string },
+  ): Promise<void> {
+    const [row] = await controlQuery(
+      this.database,
+      'SELECT cc_execution_control.smoke_work($1,$2,$3,$4,$5,$6,$7,$8,$9) AS allowed',
+      [
+        this.snapshot.cutoverEpoch,
+        this.controlScope(),
+        action,
+        workId,
+        userId,
+        key ?? null,
+        flight?.id ?? null,
+        flight?.token ?? null,
+        flight ? null : this.snapshot.launchId,
+      ],
+    );
+    if (row?.allowed !== true) throw new Error('SMOKE_WORK_REJECTED');
+  }
+  private async closeSmoke(): Promise<void> {
+    ++this.admissionControlGeneration;
+    this.admissionClosed = true;
+    this.smokeAuthorization = undefined;
+    clearTimeout(this.smokeExpiry);
+    await controlQuery(
+      this.database,
+      'SELECT cc_execution_control.close($1,$2)',
+      [this.snapshot.cutoverEpoch, this.controlScope()],
+    );
+  }
+  private async activateProductionSmoke(
+    request: SmokeActivationRequest,
+    nonce: unknown,
+  ) {
+    if (
+      this.snapshot.role !== 'API' ||
+      this.snapshot.profile !== 'PROTECTED_PRODUCTION'
+    )
+      throw new Error('Wrong control role.');
+    try {
+      if (
+        !this.smokePolicy ||
+        this.snapshot.role !== 'API' ||
+        request.commandId !== nonce ||
+        this.dependencyDegraded ||
+        !this.authority ||
+        this.stopped
+      )
+        throw new Error('SMOKE_ACTIVATION_UNAVAILABLE');
+      if (
+        !['RUN_ADMIT', 'SUBMIT_ADMIT'].every((p) =>
+          this.snapshot.permissions.includes(p as RuntimePermission),
+        )
+      )
+        throw new Error('SMOKE_ADMISSION_NOT_CONFIGURED');
+      this.assertDatabaseRead(this.database);
+      this.assertRedisResource();
+      if (
+        !(
+          [
+            'RUN_RECOVER',
+            'SUBMIT_DISPATCH',
+            'SUBMIT_RECOVER',
+            'SUBMIT_FINALIZE',
+          ] as const
+        ).every((p) => this.can(p))
+      )
+        throw new Error('SMOKE_RECOVERY_NOT_READY');
+      const generation = this.verificationGeneration,
+        epoch = this.redisEpoch,
+        controlGeneration = this.admissionControlGeneration,
+        started = performance.now();
+      const grant = await activateSmoke(
+        this.database,
+        this.snapshot,
+        this.smokePolicy,
+        request,
+        this.controlScope(),
+        Date.parse(this.authority.readiness().validUntil ?? ''),
+      );
+      if (
+        generation !== this.verificationGeneration ||
+        controlGeneration !== this.admissionControlGeneration ||
+        epoch !== this.redisEpoch ||
+        this.dependencyDegraded ||
+        this.stopped ||
+        performance.now() - started >= 4000
+      )
+        throw new Error('SMOKE_ACTIVATION_SUPERSEDED');
+      this.assertDatabaseRead(this.database);
+      this.assertRedisResource();
+      this.authority.activateProduction(grant);
+      this.smokeAuthorization = grant;
+      this.admissionClosed = false;
+      for (const permission of ['RUN_ADMIT', 'SUBMIT_ADMIT'] as const)
+        if (this.snapshot.permissions.includes(permission))
+          this.capabilities.set(permission, this.authority.issue(permission));
+      this.smokeExpiry = setTimeout(
+        () => {
+          void this.closeSmoke().catch(() => this.revokeAll());
+        },
+        Math.max(0, request.expiresAt - Date.now()),
+      );
+      this.smokeExpiry.unref();
+      return { activationId: request.commandId, expiresAt: request.expiresAt };
+    } catch {
+      await this.closeSmoke().catch(() => this.revokeAll());
+      throw new Error('SMOKE_ACTIVATION_REJECTED');
+    }
+  }
   async controlRequest(
-    action: 'status' | 'close',
+    action: 'status' | 'close' | 'activate',
     headers: Record<string, unknown>,
     body: string,
   ) {
@@ -148,12 +359,31 @@ export class ProtectedRuntimeService
     authenticateControl(
       key,
       this.snapshot.role,
-      action === 'close' ? 'POST' : 'GET',
+      action === 'status' ? 'GET' : 'POST',
       action,
       headers,
       body,
     );
     const request = JSON.parse(body || '{}') as Record<string, unknown>;
+    if (action === 'activate') {
+      const result = await this.activateProductionSmoke(
+        request as unknown as SmokeActivationRequest,
+        headers['x-cc-nonce'],
+      );
+      const payload = JSON.stringify(result);
+      return {
+        payload,
+        signature: controlSignature(
+          key,
+          this.snapshot.role,
+          'RESPONSE',
+          action,
+          String(headers['x-cc-time']),
+          String(headers['x-cc-nonce']),
+          payload,
+        ),
+      };
+    }
     if (
       Object.keys(request).length !== 1 ||
       request.epoch !== this.snapshot.cutoverEpoch
@@ -163,6 +393,9 @@ export class ProtectedRuntimeService
       throw new Error('Wrong control role.');
     this.assertDatabaseRead(this.database);
     if (action === 'close') {
+      ++this.admissionControlGeneration;
+      this.smokeAuthorization = undefined;
+      clearTimeout(this.smokeExpiry);
       this.admissionClosed = true; // Restrict locally even if the close commit is ambiguous.
       await controlQuery(
         this.database,
@@ -240,6 +473,16 @@ export class ProtectedRuntimeService
     this.assertRedisResource();
     const payload = JSON.stringify({
       version: 1,
+      ...(this.smokePolicy
+        ? {
+            smokeBudget: await this.database.query(
+              'SELECT * FROM cc_execution_control.smoke_status($1,$2)',
+              [this.snapshot.cutoverEpoch, this.controlScope()],
+            ),
+          }
+        : {}),
+      sourceDigest: this.snapshot.sourceDigest,
+      validUntil: this.readiness().validUntil,
       profile: this.snapshot.profile,
       permissions: this.readiness().permissions.filter(
         (p) => control.state === 'OPEN' || !p.endsWith('_ADMIT'),
@@ -292,11 +535,40 @@ export class ProtectedRuntimeService
       "SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='cc_execution_control' ORDER BY p.proname,p.oid",
     );
     if (
-      definitions.length !== 4 ||
+      !(this.smokePolicy
+        ? definitions.length === 8
+        : [4, 8].includes(definitions.length)) ||
       !this.controlDefinitionsDigest ||
       runtimeDigest(definitions) !== this.controlDefinitionsDigest
     )
       throw new Error('Protected control definitions mismatch.');
+    this.smokeWorkSupported = definitions.some(
+      (d: { name: string }) => d.name === 'smoke_work',
+    );
+    if (
+      this.smokePolicy &&
+      runtimeDigest(await productionSmokeSchema(this.database)) !==
+        this.smokeSchemaDigest
+    )
+      throw new Error('SMOKE_SCHEMA_MISMATCH');
+    if (this.smokePolicy) {
+      const [privileges] = await this.database.query(`SELECT
+        (SELECT bool_and(r.rolname='cc_control_owner' AND NOT r.rolcanlogin AND NOT r.rolsuper
+          AND NOT r.rolcreatedb AND NOT r.rolcreaterole AND NOT r.rolbypassrls AND p.prosecdef
+          AND NOT pg_has_role(current_user,r.oid,'MEMBER')
+          AND NOT EXISTS(SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE'))
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner
+        WHERE n.nspname='cc_execution_control') AS functions_safe,
+        (SELECT bool_and(NOT has_table_privilege(current_user,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+        FROM pg_class t JOIN pg_namespace n ON n.oid=t.relnamespace
+        WHERE n.nspname='cc_execution_control' AND t.relkind='r') AS tables_private`);
+      if (
+        privileges?.functions_safe !== true ||
+        privileges?.tables_private !== true
+      )
+        throw new Error('SMOKE_PRIVILEGES_REJECTED');
+    }
+    if (!this.initialized && this.smokePolicy) await this.closeSmoke();
     const [row] = await this.database.query(
       'SELECT * FROM cc_execution_control.observe($1,$2)',
       [this.snapshot.cutoverEpoch, this.controlScope()],
@@ -426,6 +698,20 @@ export class ProtectedRuntimeService
         throw new Error();
       if (!databaseOnly.has(permission))
         this.verifier?.assertVerifiedRedisBindings();
+      if (
+        permission.endsWith('_ADMIT') &&
+        this.snapshot.profile === 'PROTECTED_PRODUCTION' &&
+        !existingFlight
+      )
+        smokeGrant(this.smokeAuthorization, this.snapshot, this.database);
+      if (existingFlight && this.snapshot.profile === 'PROTECTED_PRODUCTION') {
+        // Entry already required a genuine admission capability and committed SQL
+        // fence. Closing/expiry must not revoke that entry's right to settle.
+        // Resource revocation still blocks it; the context cannot escape its callback.
+        this.assertDatabaseRead(this.database);
+        this.assertRedisResource();
+        return;
+      }
       assertApplicationRuntimeAuthorized(this.capabilities.get(permission), {
         snapshot: this.snapshot,
         database: this.database,
@@ -456,6 +742,7 @@ export class ProtectedRuntimeService
     }
   }
   revokeRedis(): void {
+    this.invalidateSmoke();
     ++this.redisEpoch;
     this.redisVerifiedUntil = 0;
     this.redisMonotonicUntil = 0;
@@ -466,6 +753,7 @@ export class ProtectedRuntimeService
     this.publishReadiness();
   }
   revokeProvider(): void {
+    this.invalidateSmoke();
     this.dependencyDegraded = true;
     for (const permission of this.snapshot.permissions)
       if (!databaseOnly.has(permission) && !redisRecovery.has(permission))
@@ -473,7 +761,20 @@ export class ProtectedRuntimeService
     this.pauseConsumers();
     this.publishReadiness();
   }
+  private invalidateSmoke(): void {
+    if (!this.smokeAuthorization) return;
+    this.smokeAuthorization = undefined;
+    this.admissionClosed = true;
+    clearTimeout(this.smokeExpiry);
+    void controlQuery(
+      this.database,
+      'SELECT cc_execution_control.close($1,$2)',
+      [this.snapshot.cutoverEpoch, this.controlScope()],
+    ).catch(() => undefined);
+    // Local closure is immediate; DB expiry independently fences a lost close.
+  }
   revokeAll(): void {
+    this.invalidateSmoke();
     ++this.verificationGeneration;
     this.databaseVerifiedUntil = 0;
     this.redisVerifiedUntil = 0;
@@ -550,9 +851,13 @@ export class ProtectedRuntimeService
       ...readiness,
       state:
         this.dependencyDegraded ||
-        permissions.length < readiness.permissions.length
+        permissions.length <
+          readiness.permissions.filter((p) => !p.endsWith('_ADMIT')).length
           ? ('DEGRADED_CLOSED' as const)
-          : readiness.state,
+          : this.admissionClosed &&
+              this.snapshot.profile === 'PROTECTED_PRODUCTION'
+            ? 'RECOVERY_ONLY'
+            : readiness.state,
       permissions: Object.freeze(permissions),
       admission: {
         run: this.can('RUN_ADMIT'),
@@ -604,6 +909,23 @@ export class ProtectedRuntimeService
           );
           this.controlDefinitionsDigest =
             manifest.verification?.controlDefinitionsDigest;
+          const policyFile = runtimeEnvironment(
+            this.snapshot,
+          ).EXECUTION_SMOKE_POLICY_FILE;
+          if (policyFile) {
+            this.smokePolicy = validateSmokePolicy(
+              await readSmokePolicy(String(policyFile)),
+              this.snapshot,
+              manifest.operatorSmokePolicySha256!,
+              'RECOVERY',
+            );
+            this.smokeSchemaDigest = manifest.operatorSmokeSchemaSha256;
+            if (
+              this.smokePolicy.peers.find((p) => p.role === 'API')?.key !==
+              runtimeEnvironment(this.snapshot).EXECUTION_CONTROL_KEY
+            )
+              throw new Error('SMOKE_POLICY_KEY_MISMATCH');
+          }
           this.verifier = new RuntimeResourceVerifier(
             this.snapshot,
             this.database,
@@ -714,8 +1036,17 @@ export class ProtectedRuntimeService
       redisReady &&
       providerReady &&
       permissions.some((permission) => permission.endsWith('_ADMIT'))
-    )
-      next.activateLocal();
+    ) {
+      if (this.snapshot.profile === 'PROTECTED_PRODUCTION') {
+        if (this.smokeAuthorization && !this.admissionClosed) {
+          try {
+            next.activateProduction(this.smokeAuthorization);
+          } catch {
+            await this.closeSmoke();
+          }
+        }
+      } else next.activateLocal();
+    }
     if (this.stopped || generation !== this.verificationGeneration) {
       next.disable();
       return;
@@ -756,6 +1087,7 @@ export class ProtectedRuntimeService
   async beforeApplicationShutdown(): Promise<void> {
     this.stopped = true;
     clearTimeout(this.timer);
+    clearTimeout(this.smokeExpiry);
     if (this.controlServer?.listening)
       await new Promise<void>((resolve) =>
         this.controlServer!.close(() => resolve()),
